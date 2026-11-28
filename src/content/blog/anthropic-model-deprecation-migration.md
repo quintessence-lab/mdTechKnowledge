@@ -1,10 +1,10 @@
 ---
 title: "Anthropic モデル廃止スケジュール & 移行ガイド — 1Mコンテキストβ廃止・Sonnet/Opus 4 廃止の対応"
 date: 2026-05-02
-updatedDate: 2026-11-01
+updatedDate: 2026-11-28
 category: "Claude技術解説"
 tags: ["Claude", "Anthropic", "API", "モデル廃止", "移行", "1Mコンテキスト", "Sonnet 4", "Opus 4", "Opus 4.1", "Opus 4.8", "Sonnet 4.5", "Sonnet 5.5", "extended thinking", "Agent SDK", "課金"]
-excerpt: "2026年4月30日に1Mコンテキストβ（context-1m-2025-08-07）が廃止、2026年6月15日にSonnet 4 (claude-sonnet-4-0)とOpus 4 (claude-opus-4-0)が廃止された（リタイア済み）。本稿では緊急度の高い2件の廃止について、影響範囲・移行手順・extended thinkingの変更点・テストスニペット・ロールバック戦略まで体系的に整理する。【2026-06-08更新】6/15は同日にAgent SDK／claude -p（headless）の課金分離（独立クレジットプール: Pro $20／Max 5x $100／Max 20x $200、ロールオーバーなし）も発生（§10）。さらに2026-06-05にOpus 4.1（claude-opus-4-1-20250805）がDeprecated通知され、2026-08-05リタイア・移行先claude-opus-4-8に確定。【2026-06-16更新】6/15のSonnet 4／Opus 4リタイアは実施済み。旧モデルID指定はエラー化するため移行完了の確認を推奨。【2026-08-06更新】Opus 4.1も予定通り8/5にリタイア完了を公式ページで確認、未移行はエラーになる。【2026-09-30更新】Claude Sonnet 4.5（claude-sonnet-4-5-20250929）の廃止を新たに通知、Claude APIでのリタイアは2026年11月30日・移行先はClaude Sonnet 5.5。"
+excerpt: "2026年4月30日に1Mコンテキストβ（context-1m-2025-08-07）が廃止、2026年6月15日にSonnet 4 (claude-sonnet-4-0)とOpus 4 (claude-opus-4-0)が廃止された（リタイア済み）。本稿では緊急度の高い2件の廃止について、影響範囲・移行手順・extended thinkingの変更点・テストスニペット・ロールバック戦略まで体系的に整理する。【2026-06-08更新】6/15は同日にAgent SDK／claude -p（headless）の課金分離（独立クレジットプール: Pro $20／Max 5x $100／Max 20x $200、ロールオーバーなし）も発生（§10）。さらに2026-06-05にOpus 4.1（claude-opus-4-1-20250805）がDeprecated通知され、2026-08-05リタイア・移行先claude-opus-4-8に確定。【2026-06-16更新】6/15のSonnet 4／Opus 4リタイアは実施済み。旧モデルID指定はエラー化するため移行完了の確認を推奨。【2026-08-06更新】Opus 4.1も予定通り8/5にリタイア完了を公式ページで確認、未移行はエラーになる。【2026-09-30更新】Claude Sonnet 4.5（claude-sonnet-4-5-20250929）の廃止を新たに通知、Claude APIでのリタイアは2026年11月30日・移行先はClaude Sonnet 5.5。 2026-11-28更新: Claude Opus 4.5 の廃止通知（2026-11-23、リタイアは2027-01-22）を第15章に追記。"
 draft: false
 ---
 
@@ -623,6 +623,37 @@ Opus 4.8 では **手動の extended thinking（`budget_tokens` 指定）が非�
 - fast mode は引き続き Claude API（Anthropic 直接）と、サブスクの usage credits が対象です。Amazon Bedrock・Google Cloud の Agent Platform・Microsoft Foundry・Claude Platform on AWS では使えません（Claude Code 公式ドキュメント）。
 
 出典: [Claude Platform リリースノート（2026-10-30）](https://platform.claude.com/docs/en/release-notes/overview) ／ [Claude Code CHANGELOG（v2.1.316）](https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md) ／ [Speed up responses with fast mode（Claude Code）](https://code.claude.com/docs/en/fast-mode)
+
+---
+
+## 15. 【2026-11-28追記】Claude Opus 4.5 の廃止を通知 — リタイアは 2027-01-22、移行先は Opus 5.5
+
+**2026-11-23（PT）**、Anthropic は **Claude Opus 4.5** の廃止を通知しました（公式の Model deprecations ページ・Claude Platform リリースノート）。
+
+| 項目 | 内容 |
+|---|---|
+| 対象 | `claude-opus-4-5-20251101`（日付なしの `claude-opus-4-5` を含む） |
+| 廃止通知日 | 2026-11-23 |
+| **リタイア日（Claude API）** | **2027-01-22** |
+| 推奨の移行先 | **`claude-opus-5-5`**（Claude Opus 5.5 の移行ガイドの「Migrating from Claude Opus 4.5 or earlier」を参照） |
+| 通知期間 | 公式は、公開済みモデルのリタイアは**少なくとも60日前**に通知するとしています |
+
+- **日付が適用される範囲**: 公式ページによると、このページの日付は Anthropic が運用するプラットフォーム（Claude API・Claude Platform on AWS・Claude Models on Google Cloud〔Anthropic managed〕・Microsoft Foundry）に当てはまります。**Amazon Bedrock と Google Cloud の Google managed は独自のスケジュール**で、状態や日付が異なることがあります。
+- **リタイア後の挙動**: Claude API の Messages API は **404 `not_found_error`** を返します。
+- **利用状況の洗い出し**: Console の Usage ページで **Export** すると、API キーとモデル別の CSV で、廃止予定のモデルを使っている箇所を確認できます。
+
+### 直近の廃止予定（2026-11-28 時点、公式ステータステーブルより）
+
+| API モデル名 | 状態 | 廃止通知日 | リタイア予定日 |
+|:---|:---|:---|:---|
+| `claude-sonnet-4-5-20250929` | Deprecated | 2026-09-30 | **2026-11-30**（移行先 `claude-sonnet-5-5`） |
+| `claude-opus-4-8` の fast mode | 非推奨（2026-10-30） | — | **2026-11-30** に削除（第14章） |
+| `claude-opus-4-5-20251101` | Deprecated | 2026-11-23 | **2027-01-22**（移行先 `claude-opus-5-5`） |
+| `claude-haiku-4-5-20251001` | Active | — | 2026-10-15 より前にはならない（暫定。廃止通知はテーブル上まだない） |
+
+> **Sonnet 4.5 のリタイアは 2026-11-30 です**（本稿の冒頭の注意書きと同じ）。Opus 4.5 は Sonnet 4.5 より約2か月後です。**Fable 5.2・Mythos 5.2 は 2027-11-09 より前にはリタイアしません**（暫定）。
+
+出典: [Model deprecations（Claude Platform ドキュメント）](https://platform.claude.com/docs/en/about-claude/model-deprecations)（2026-11-28 確認）／ [Claude Platform リリースノート](https://platform.claude.com/docs/en/release-notes/overview)（2026-11-23）
 
 ---
 
