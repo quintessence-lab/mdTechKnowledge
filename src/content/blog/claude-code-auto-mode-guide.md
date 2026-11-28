@@ -1,10 +1,10 @@
 ---
 title: "Claude Code Auto Mode 完全ガイド — --dangerously-skip-permissions を卒業する自律型権限管理"
 date: 2026-06-21
-updatedDate: 2026-11-19
+updatedDate: 2026-11-28
 category: "Claude技術解説"
 tags: ["Claude Code", "Auto Mode", "permission mode", "dangerously-skip-permissions", "分類器", "classifier", "claudeignore", "安全運用"]
-excerpt: "Claude Code の Auto Mode（自律型権限管理）は、すべてを無条件に許可する --dangerously-skip-permissions の安全な代替として 2026-03-24 に登場した。モデルベースの2段階トランスクリプト分類器（Sonnet 4.6 による高速フィルター＋思考連鎖による精査）で各アクションを起動前に評価し、連続3拒否・累計20拒否で自動停止する。2026-08-14 からは Pro/Max/Team プランの新規セッションで Auto Mode が既定の権限モードになった（人間の目視13.6%に対し分類器89%の危険コマンド捕捉率が論拠。Enterprise/API/Bedrock/Vertex/Foundry はオプトイン継続）。2026-08-25のv2.1.246では`/permissions`にAuto modeタブが追加され、分類器ルールをGUIから閲覧・編集可能になった。2026-08-27のv2.1.248では`--restricted`フラグが追加され、実行系ツール・WebFetchをそもそも起動時から除去する、Auto Modeとは別系統の静的な制限モードが利用可能に。2026-09-01のv2.1.257ではContainment Escapeルールが追加され、クラウドメタデータ認証情報取得・egress回避・クロステナントアクセスが環境の明示許可なしには自動承認されなくなった。2026-09-14のv2.1.271ではBash/PowerShell/Monitorへコマンド単位の`allowed_domains`が追加され、2026-09-18のv2.1.278では分類器の実行場所がデフォルトでサーバー側に変更（オーバーヘッド課金なし、`CLAUDE_CODE_AUTO_MODE_SERVER=0`でopt-out可）された。本記事では権限モードの全体像、分類器の仕組み、エスカレーション停止、.claudeignore 連携、卒業の手順までを公式情報ベースで整理する。 2026-11-19更新: 第5.14章に、v2.1.323〜v2.1.327 の Code Mode（実験的）と auto mode の関係を追記。"
+excerpt: "Claude Code の Auto Mode（自律型権限管理）は、すべてを無条件に許可する --dangerously-skip-permissions の安全な代替として 2026-03-24 に登場した。モデルベースの2段階トランスクリプト分類器（Sonnet 4.6 による高速フィルター＋思考連鎖による精査）で各アクションを起動前に評価し、連続3拒否・累計20拒否で自動停止する。2026-08-14 からは Pro/Max/Team プランの新規セッションで Auto Mode が既定の権限モードになった（人間の目視13.6%に対し分類器89%の危険コマンド捕捉率が論拠。Enterprise/API/Bedrock/Vertex/Foundry はオプトイン継続）。2026-08-25のv2.1.246では`/permissions`にAuto modeタブが追加され、分類器ルールをGUIから閲覧・編集可能になった。2026-08-27のv2.1.248では`--restricted`フラグが追加され、実行系ツール・WebFetchをそもそも起動時から除去する、Auto Modeとは別系統の静的な制限モードが利用可能に。2026-09-01のv2.1.257ではContainment Escapeルールが追加され、クラウドメタデータ認証情報取得・egress回避・クロステナントアクセスが環境の明示許可なしには自動承認されなくなった。2026-09-14のv2.1.271ではBash/PowerShell/Monitorへコマンド単位の`allowed_domains`が追加され、2026-09-18のv2.1.278では分類器の実行場所がデフォルトでサーバー側に変更（オーバーヘッド課金なし、`CLAUDE_CODE_AUTO_MODE_SERVER=0`でopt-out可）された。本記事では権限モードの全体像、分類器の仕組み、エスカレーション停止、.claudeignore 連携、卒業の手順までを公式情報ベースで整理する。 2026-11-19更新: 第5.14章に、v2.1.323〜v2.1.327 の Code Mode（実験的）と auto mode の関係を追記。 2026-11-28更新: v2.1.328〜v2.1.332 の auto mode の対象拡大（Bedrock・Agent Platform・Foundry・gateway 上の Opus 4.6・Sonnet 4.6）と、Code Mode のクラウドプロバイダ対応を反映。"
 draft: false
 ---
 
@@ -318,6 +318,41 @@ v2.1.304 で **`/auto-mode-setup`** が追加されました。プロジェク�
 - **組織で未検証のうちは `0` で止める**: マネージド設定で `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0` を配れば、全員が使えなくなります。
 
 出典: [Run tool calls from code with Code Mode（Claude Code ドキュメント）](https://code.claude.com/docs/en/code-mode) ／ [Claude Code CHANGELOG（v2.1.323〜v2.1.327）](https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md)
+
+---
+
+## 5.15. 【2026-11-28追記】v2.1.328〜v2.1.332 — サードパーティのプロバイダへ auto mode が広がり、Code Mode もクラウドで使える
+
+Claude Code CHANGELOG（v2.1.328〜v2.1.332、npm 公開は 2026-11-18〜11-24）から、auto mode に関わる変更を整理します。
+
+### 対象の拡大（v2.1.328・v2.1.332）
+
+| バージョン | 変更 |
+|---|---|
+| **v2.1.328** | **Amazon Bedrock・Google Cloud の Agent Platform・Microsoft Foundry・Claude apps gateway 上の Opus 4.6 と Sonnet 4.6 でも auto mode が使えます**。権限モードを指定しない対話セッションは、auto mode で始まります。この組み合わせでは、プラン mode と Bash の許可プロンプトでも auto mode が提示されます。**`disableAutoMode` で、開始と提示の両方を止められます** |
+| **v2.1.332** | Bedrock Mantle・Agent Platform・Foundry で Sonnet 5 または 5.5 に移行したターミナルと VS Code のセッションも、モード未設定なら auto mode で始まります（止めるには `disableAutoMode` を `"disable"` に）。デスクトップの Code タブと VS Code のプラン mode は、auto mode のチェックが判断できないコマンドで、拒否せず承認を求めます。`--model default` が古いモデルへ下がる場合、auto mode では「auto mode が受け付けるモデルまで」に限られます |
+
+### auto mode の挙動の変更（v2.1.328・v2.1.329）
+
+- **v2.1.329**: auto mode は `git status` の実行が減り、**変更を破棄する git コマンドは、作業ツリーを確認するまで止まることがあります**。
+- **v2.1.328（サンドボックス）**: サンドボックスが使えないとき、`sandbox.failIfUnavailable` を設定していなければ、**次のサンドボックス Bash コマンドは拒否され**、そのセッションではサンドボックスがオフと表示されます。**PermissionRequest フックがコマンドをサンドボックス除外のものに書き換えると、サンドボックス外で実行される**問題も修正されています。
+- **v2.1.332**: PreToolUse フックが確認を求めた理由が、Read・Grep・Glob・Edit・Write の権限プロンプトにも表示されます。
+
+### Code Mode のクラウド対応（v2.1.331）と、§5.14 の読み替え
+
+§5.14 では、Code Mode を **gateway・Bedrock・Claude Platform on AWS・Google Cloud・Microsoft Foundry 経由では不可**と書きました。**v2.1.331 で、Bedrock・Agent Platform・Foundry・Claude Platform on AWS のターミナルセッションで Code Mode が使える**ようになりました。したがって、この4つについては §5.14 の動作要件を読み替えてください。claude apps gateway など、CHANGELOG に記載のない経路は、本稿では確認できていません。
+
+Code Mode まわりのその他の変更です。
+
+- **v2.1.328**: Code Mode は UserPromptSubmit フックをスクリプトの出力に対して実行しなくなりました。出力を伏せたい場合は、`updatedToolOutput` を使う PostToolUse フックを使います。
+- **v2.1.329**: **PreToolUse フックがエラーになっても、スクリプトのツール呼び出しは拒否されなくなりました**。拒否したいフックには `"onFailure": "block"` を設定します（§5.14 の注記にあった `"onFailure": "continue"` の扱いと合わせて確認してください）。起動時にテレメトリ・非必須通信・機能フラグがオフでも起動するようになり、管理者はマネージド設定で無効化できます。256 MiB を超える読み取りは拒否されます。
+
+### 判断の目安（本稿の整理）
+
+- **サードパーティのプロバイダで、Opus 4.6 / Sonnet 4.6 を使っている組織**: セッションが **既定で auto mode で始まる**ようになります。意図しない場合は、マネージド設定で `disableAutoMode` を先に配ってください。
+- **Code Mode を使う場合**: 「フックが失敗したときに拒否したい」なら `"onFailure": "block"` を明示してください。v2.1.329 以降の既定は「拒否しない」です。
+
+出典: [Claude Code CHANGELOG](https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md)（v2.1.328〜v2.1.332。2026-11-28 確認）
 
 ---
 
