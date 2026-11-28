@@ -1,10 +1,10 @@
 ---
 title: "Anthropic Enterprise Analytics API 完全ガイド — 組織別利用データの照会と活用"
 date: 2026-05-02
-updatedDate: 2026-11-19
+updatedDate: 2026-11-28
 category: "Claude技術解説"
 tags: ["Anthropic", "Claude API", "Admin API", "Analytics", "エンタープライズ", "FinOps", "Slack連携", "Workload Identity Federation", "OIDC", "Spend Limits API", "RBAC", "ユーザー管理"]
-excerpt: "2026年4月、Anthropic は Claude / Claude Code Remote / Claude Cowork の組織別利用データをプログラム照会できる Enterprise Analytics API を拡張した。Rate Limits API との位置付けの違い、エンドポイント構造、認証、レスポンス、Python/curl 実装例、Slackボット連携、運用ユースケース、制限事項までをまとめて解説する。さらに2026年6月の Workload Identity Federation（WIF＝OIDCトークンによるAPIキー不要認証）対応と、Admin API に追加された issuers / service accounts / federation rules エンドポイントも解説する。 さらに 2026-07-14 Beta のユーザー管理API（組織ロール5種・APIで割当可能なのは user/managed のみ・シート消費・SSO/SCIM併用時の制約）と、Enterprise 専用の Spend Limits API（上限の階層解決・ユーザー単位上書き・増額申請の承認/却下・金額は最小単位の文字列）、2026年8月のAdmin API GA化（8/19ユーザー管理ベータヘッダー不要化、8/26 `client.beta.organization`として全主要SDKから利用可能に）、2026-09-01の`anthropic-version`ヘッダーがAdmin API・Enterprise Analytics API・Compliance APIでも必須化された変更、2026-09-10のSmart Reports（Enterprise beta、利用実態の定性分析）、2026-09-24のClaude for Microsoft 365ローカルセッションのGA化・Compliance API Activity Feedがファイル名/タイトルを返さなくなった破壊的変更も収録。 2026-11-19更新: Compliance API のセキュリティポスチャ（11/05 ベータ）を追記。"
+excerpt: "2026年4月、Anthropic は Claude / Claude Code Remote / Claude Cowork の組織別利用データをプログラム照会できる Enterprise Analytics API を拡張した。Rate Limits API との位置付けの違い、エンドポイント構造、認証、レスポンス、Python/curl 実装例、Slackボット連携、運用ユースケース、制限事項までをまとめて解説する。さらに2026年6月の Workload Identity Federation（WIF＝OIDCトークンによるAPIキー不要認証）対応と、Admin API に追加された issuers / service accounts / federation rules エンドポイントも解説する。 さらに 2026-07-14 Beta のユーザー管理API（組織ロール5種・APIで割当可能なのは user/managed のみ・シート消費・SSO/SCIM併用時の制約）と、Enterprise 専用の Spend Limits API（上限の階層解決・ユーザー単位上書き・増額申請の承認/却下・金額は最小単位の文字列）、2026年8月のAdmin API GA化（8/19ユーザー管理ベータヘッダー不要化、8/26 `client.beta.organization`として全主要SDKから利用可能に）、2026-09-01の`anthropic-version`ヘッダーがAdmin API・Enterprise Analytics API・Compliance APIでも必須化された変更、2026-09-10のSmart Reports（Enterprise beta、利用実態の定性分析）、2026-09-24のClaude for Microsoft 365ローカルセッションのGA化・Compliance API Activity Feedがファイル名/タイトルを返さなくなった破壊的変更も収録。 2026-11-19更新: Compliance API のセキュリティポスチャ（11/05 ベータ）を追記。 2026-11-28更新: 11/20 のチャットセッションの数え方の変更と、11/23〜24 の過少計上の修正（適用日つき）を追記。"
 draft: false
 ---
 
@@ -718,6 +718,44 @@ Claude Code のユーザー別コストは、`products[]=claude_code` と `group
 > **Usage and Cost Analytics API について**: 新しい `/v1/organizations/analytics/usage`・`/analytics/cost` と、従来の Usage and Cost API が「legacy」扱いになった点は、上の【2026-11-01追記】にまとめています（2026-10-29 のリリース）。
 
 出典: [Claude Platform リリースノート（2026-11-05）](https://platform.claude.com/docs/en/release-notes/overview)
+
+---
+
+## 【2026-11-28追記】集計ルールの変更（11/20）と、過少計上の修正（11/23〜24）
+
+2026年11月20日と23日（PT）の公式リリースノートに、**Claude Enterprise Analytics API の数え方が変わる**項目が載りました。**数字の連続性に影響する**ので、ダッシュボードや月次レポートで前月比・前週比を見ている場合は、境目を確認してください。
+
+### 11/20 — チャットセッションの数え方（Chat と Cowork の統合）
+
+| 項目 | 内容（公式リリースノート） |
+|---|---|
+| **新しいルール** | セッションは、**その UTC 日に初めて、チャットで Claude が Bash コマンドを実行する・ファイルを作る・ファイルを編集するのに成功した時点で始まり、その日の終わりに終わる** |
+| **従来のルール** | チャットが Cowork のクラウドセッションに移った後は、翌日以降もそのチャットをセッションとして数えていた |
+| **適用の仕方** | **チャットごとに順次**適用。**過去の活動は数え直されず**、API からはどのルールで数えたチャットか分からない |
+
+**影響を受ける項目（List User Activity ほか）**
+
+- `sessions.distinct_session_count` は、ユーザーによって**増えることも減ることも**あります。
+- `chat.distinct_conversation_count` は**増える**ことがあります。
+- `action_count`・`file_edit_count` は**増減**します。スキルとプラグインの使用数も、セッションがない日に出ることがあります。
+- **名前の見え方**: 変更後のチャットでは、Anthropic 製でない一部のスキルとプラグインの名前が返らないことがあります。`distinct_skills_used_count` は**低くなる**ことがあり、Get Skill Usage の `attributed_list_price` は**低くなるか `null`**、Get Plugin Usage では該当のプラグインが `plugin_name` が `third-party` で出ることがあります。
+- Get Connector Usage の `individual_auth_distinct_user_count`・`managed_auth_distinct_user_count` は、変更後のチャットでは**低くなる**ことがあります。
+
+### 11/23 — 過少計上の修正（適用日の違いに注意）
+
+| エンドポイント | 修正の内容 | 適用するデータ |
+|---|---|---|
+| **List User Activity** | 最上位の `web_search_count` が、チャットで Claude が使う検索ツールをすべて数えていなかった。**すべて含めるようになり、値が高くなりうる** | **2026-11-17（UTC）以降** |
+| **Get Connector Usage** | `individual_auth_distinct_user_count`・`managed_auth_distinct_user_count` が、コネクタを使ったユーザーの一部を除外していた。**値が高くなりうる。以前は `null` だった箇所に数字が出ることもある** | **2026-11-19（UTC）以降** |
+| **Get Chat Project Usage** | `message_count`・`distinct_conversation_count`・`distinct_user_count` が高くなりうる。結果に出るプロジェクトも増えうる。Cowork のクラウドセッションに移った後のメッセージなど、**ほとんどを数える**ように（**11/24 に反映**） | **2026-11-20（UTC）以降** |
+| **List User Activity（`project_id` 指定）** | 同じ修正。`message_count`・`distinct_conversation_count` が高くなり、`last_activity_date` が遅くなり、出てくるユーザーも増えうる | 同上 |
+
+**使うときの注意（本稿の整理）**
+
+- **修正は過去日を数え直さない**ので、上の「適用するデータ」の日付の前後では、**同じ指標でも数え方が違います**。時系列グラフに、日付の境目を注記しておくと誤読を防げます。
+- 11/20 のセッションのルール変更と、11/23 の修正が重なる期間（11/20 以降）は、`distinct_session_count` や `message_count` の変化を、**利用の増減と区別して**読む必要があります。
+
+出典: [Claude Platform リリースノート](https://platform.claude.com/docs/en/release-notes/overview)（2026-11-20・2026-11-23。2026-11-28 確認）
 
 ---
 
