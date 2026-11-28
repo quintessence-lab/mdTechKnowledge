@@ -1,10 +1,10 @@
 ---
 title: "Claude Code を長期間動かし続けて定期実行する — Agent View ピン留め＋Auto Mode＋/loop と Routines の使い分け"
 date: 2026-06-21
-updatedDate: 2026-10-31
+updatedDate: 2026-11-28
 category: "Claude技術解説"
 tags: ["Claude Code", "Agent View", "loop", "Routines", "Auto Mode", "バックグラウンドセッション", "定期実行", "自動化", "Claude Code Projects"]
-excerpt: "Claude Code を1週間のように長期間起動し続け、/loop で定期的にタスクを実行したい——この運用を実現する3つの方法（ローカルの /loop、Agent View のバックグラウンドセッション＋Ctrl+Tピン留め、クラウドの Routines）を、PC の電源・再起動への依存性で比較する。とくに『端末は常時起動、再起動時は手動復帰』を許容できる場合の Agent View ピン留め＋Auto Mode＋/loop の動きを、自動停止の回避・スリープ/再起動の挙動・課金の線引きまで含めて解説する。2026-10-09追記: 関連タスクが増え続ける仕事を1つの会話で並列スレッドに調整させる第4の選択肢『Claude Code Projects（Pro/Maxのベータ）』の構成・提供範囲・使用量の仕組みも整理。"
+excerpt: "Claude Code を1週間のように長期間起動し続け、/loop で定期的にタスクを実行したい——この運用を実現する3つの方法（ローカルの /loop、Agent View のバックグラウンドセッション＋Ctrl+Tピン留め、クラウドの Routines）を、PC の電源・再起動への依存性で比較する。とくに『端末は常時起動、再起動時は手動復帰』を許容できる場合の Agent View ピン留め＋Auto Mode＋/loop の動きを、自動停止の回避・スリープ/再起動の挙動・課金の線引きまで含めて解説する。2026-10-09追記: 関連タスクが増え続ける仕事を1つの会話で並列スレッドに調整させる第4の選択肢『Claude Code Projects（Pro/Maxのベータ）』の構成・提供範囲・使用量の仕組みも整理。 2026-11-28更新: v2.1.330 で /loop と定期実行タスクの失効が7日から最長30日に延びた点（それ以前に作ったタスクは7日のまま）を反映。"
 draft: false
 ---
 
@@ -24,8 +24,8 @@ Claude Code を使っていると、「**端末を開いたまま長期間動か
 
 | 方法 | PC 電源/再起動への依存 | 継続できる期間 | 実用性 |
 |:---|:---|:---|:---:|
-| **(a) ローカルで /loop だけ** | 依存（端末セッション存続が必須・再起動で停止） | /loop は **7日で自動失効** | 低 |
-| **(b) Agent View バックグラウンド＋`Ctrl+T` ピン留め** | 依存（**スリープは耐える**が再起動で停止） | ピン留め中は常駐（/loop は7日失効） | **中〜高** |
+| **(a) ローカルで /loop だけ** | 依存（端末セッション存続が必須・再起動で停止） | /loop は **7日で自動失効**（v2.1.330 以降に作ったタスクは最長30日） | 低 |
+| **(b) Agent View バックグラウンド＋`Ctrl+T` ピン留め** | 依存（**スリープは耐える**が再起動で停止） | ピン留め中は常駐（/loop は7日失効。v2.1.330 以降は最長30日）  | **中〜高** |
 | **(c) Routines（クラウド cron）** | **非依存**（Anthropic クラウドで実行） | **無期限**（無効化するまで） | 高 |
 
 - **PC を切っても回したい** → (c) Routines 一択
@@ -119,6 +119,19 @@ claude agents --json | jq '.[] | select(.status=="needs_input") | {name, cwd}'
 
 無期限・完全放置で回したいなら、次章の **Routines（クラウド）**の方が適しています。
 
+> **【2026-11-28追記】v2.1.330 で上限が「7日 → 最長30日」に延びました**（Claude Code CHANGELOG）。以下は、上の「7日」の記述を読み替えるための整理です。
+>
+> | 項目 | 内容 |
+> |---|---|
+> | **新しい上限** | `/loop` と定期実行タスクは、**セッションが続く限り最長30日**動きます。終了する時期も表示されます |
+> | **それ以前に作ったタスク** | v2.1.330 より前に作ったタスクは、**従来どおり7日で終了**します |
+> | **前提は変わらない** | 「セッションが続く限り」の条件は同じです。端末の再起動やセッションの終了では止まります。本章の他の節（スリープ・再起動、Agent View のピン留め）はそのまま当てはまります |
+> | **v2.1.329 の注意** | 新しくサインインしたセッションでは、**以前のバージョンで保存した定期実行タスクの多くを再度スケジュールし直す必要**があります（そのセッション自身を `--resume` した場合は動きます）。終了時に「Exit and stop tasks」を選ぶと、そのセッションの定期実行タスクが再開時に走らなくなります |
+> | **確認に使うコマンド** | v2.1.329 以降、`/tasks` にそのセッションの定期実行タスク・`/loop` の wakeup・ゴール・会話の fork が一覧され、`x` で確認のうえ停止できます |
+> | **表記の変更（v2.1.332）** | `/schedule`・権限プロンプト・`/loop` の表記が「routine」「cloud schedule」から「cloud scheduled task」に変わりました（`/routines` は引き続き使えます） |
+>
+> 30日に延びても、**PC を切っても回したい用途**には本稿の Routines が向く点は変わりません。ローカルの `/loop` は「PC とセッションを保てる期間だけ」と考えてください。
+
 ---
 
 ## 7. 課金の線引き — サブスク枠で収める
@@ -180,7 +193,7 @@ claude agents --json | jq '.[] | select(.status=="needs_input") | {name, cwd}'
 | 実行場所 | ローカル PC | Anthropic クラウド | **原則クラウド**（必要なら自分の PC でスレッド実行も可） |
 | PC を閉じたら | 再起動で止まる（スリープは耐える） | 影響なし | **クラウドスレッドは継続**。自分の PC のスレッドは PC が起きている間だけ |
 | 主な用途 | 同じ作業を定期的に | 定期（cron）実行 | **増え続ける関連タスクの調整** |
-| 定期実行 | `/loop`（7日失効） | cron（最小1時間） | 会話の中で依頼すると **Routine が作られ**、プロジェクトの Routines タブに並ぶ |
+| 定期実行 | `/loop`（7日失効。v2.1.330 以降は最長30日） | cron（最小1時間） | 会話の中で依頼すると **Routine が作られ**、プロジェクトの Routines タブに並ぶ |
 | 進捗の確認 | 端末 | Web | **スマホからも確認・操作**できる |
 
 - **Routines との関係**: プロジェクト内で「毎週月曜に依存関係レポートを出して」と頼むと、Claude が Routine を作り、**そのプロジェクトのスレッドとして実行**されます。プロジェクトの外で作った Routine は従来どおり単独で動きます
@@ -220,7 +233,7 @@ Projects の作り方・スレッドの操作・プロジェクトメモリ・�
 | **自動停止の回避** | `Ctrl+T` ピン留め（既定は約1時間で停止） |
 | **無人で止めない** | Auto Mode（権限自律、連続3/累計20拒否で安全停止） |
 | **スリープ/再起動** | スリープは耐える／再起動は手動 resume |
-| **7日失効** | /loop は7日で失効、超えるなら再設定 or Routines |
+| **失効** | /loop は7日で失効（v2.1.330 以降に作ったタスクは最長30日）、超えるなら再設定 or Routines |
 | **PC を切っても回す** | Routines（クラウド cron・無期限・最小1時間） |
 | **関連タスクが増え続ける仕事の調整** | Claude Code Projects（Pro/Max ベータ・クラウドスレッドが並列・個人専用・CLI 非対応）。第10章参照 |
 | **課金** | `--bg`／`/loop`／Routines はサブスク枠。`claude -p`／Agent SDK／GitHub Actions は別課金プール（現状は分離一時停止中） |
@@ -242,6 +255,7 @@ Projects の作り方・スレッドの操作・プロジェクトメモリ・�
 
 - [Claude Code 公式ドキュメント: Agent view](https://code.claude.com/docs/en/agent-view)（バックグラウンドセッションのホスト・自動停止・ピン留め）
 - [Claude Code 公式ドキュメント: Scheduled tasks / loop](https://code.claude.com/docs/en/scheduled-tasks)（/loop の間隔・7日失効・上限）
+- [Claude Code CHANGELOG](https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md)（v2.1.329・v2.1.330・v2.1.332。2026-11-28 確認。30日への延長は v2.1.330）
 - [Claude Code 公式ドキュメント: Routines](https://code.claude.com/docs/en/routines)（クラウド cron・スケジュール・使用量）
 - [Claude Code 公式ドキュメント: Permission modes（Auto Mode）](https://code.claude.com/docs/en/permission-modes)
 - [Claude Code CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)
