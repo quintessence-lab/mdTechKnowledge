@@ -1,10 +1,10 @@
 ---
 title: "Anthropic Messages API 新機能まとめ（2026年5〜10月）— Web検索動的フィルタ・キャッシュ診断・会話途中systemメッセージ・Opus5対応・Browser use tool・Fable 5.1/Mythos 5.1・Opus 5.5対応"
 date: 2026-06-20
-updatedDate: 2026-11-19
+updatedDate: 2026-11-28
 category: "Claude技術解説"
 tags: ["Anthropic", "Claude API", "Messages API", "Web Search", "Cache Diagnostics", "Prompt Caching", "Opus 4.8", "Opus 5", "プロンプトキャッシュ", "Compliance API", "EU AI Act", "Browser use tool", "Python SDK", "Fable 5.1", "Mythos 5.1", "Haiku 5.5", "Models API"]
-excerpt: "2026年5〜10月に Anthropic Messages API・管理系 API へ追加された重要な新機能を公式リリースノート一次ソースで整理。Web検索ツールのGAと動的フィルタリング（精度平均+11%・入力トークン-24%、code_execution併用で無料）、プロンプトキャッシュのミス原因を返す Cache Diagnostics（cache_miss_reason 6種）、Opus 4.8 の会話途中 system メッセージ（キャッシュ維持）、拒否種別を返す stop_details、Workload Identity Federation・APIキー有効期限設定、7月の Admin API User Management ベータ・HIPAA セルフサービス設定、Claude Opus 5 対応の thinking disabled 制限（xhigh/maxで400エラー）・Mid-conversation tool changes・fallbacks defaultモード、8月前半の拒否時課金廃止の明確化・Advisor Tool max_tokensパラメータ・Compliance APIのCowork/Claude Code統合カバー・EU AI Act対応ウォーターマーキングに加え、8月19〜20日集中リリースの Computer use tool GA・新登場 Browser use tool・Files/Skills/Admin API GA・Python SDK v1.0（破壊的変更多数）、9月1日の Fable 5.1/Mythos 5.1リリースに伴うtool_choice制限・thinking保持ルール変更・キャッシュ90%値下げ・Per-Message Effort（9月3日Google Cloud対応拡大）、9月14日のOn-demand conversation compaction（任意タイミングでの会話圧縮ベータ）・9月18日のCompliance APIがClaude in Chromeセッションに対応、9月22日のClaude Opus 5.5リリース（thinking無効化不可・tool_choice any/tool廃止等のAPI破壊的変更）・Inline tools beta（会話途中でのツール定義変更）、9月23日のCache Diagnostics GA化、9月24日のRefusal課金の再開（bio/frontier_llm/reasoning_extractionの3カテゴリは出力前の拒否でも課金）・Compliance API Activity Feedが名称・タイトルを返さなくなった破壊的変更・Claude for Microsoft 365セッションのGA化まで、対応モデル・betaヘッダー・コード例つきで横断解説する。 2026-09-29更新: Claude Sonnet 5.5（9/28）のリリースと5つのAPI破壊的変更を第22章に追加。2026-10-03更新: Claude Sonnet 4.5の廃止通知（9/30、リタイアは11/30・移行先Sonnet 5.5）を第23章に追加。2026-10-09更新: Claude Haiku 5.5（10/7、$0.10/$0.50・Haiku 4.5からの破壊的変更）・Sonnet 5.5のキャッシュ読取半額化・Models APIの`line`/`thinking.types.disabled`/`server_tools`フィールドを第24章に追加。 2026-11-19更新: 第32章に Linked billing（11/17 ベータ）と、Compliance API のセキュリティポスチャ（11/05 ベータ）などを追記。"
+excerpt: "2026年5〜10月に Anthropic Messages API・管理系 API へ追加された重要な新機能を公式リリースノート一次ソースで整理。Web検索ツールのGAと動的フィルタリング（精度平均+11%・入力トークン-24%、code_execution併用で無料）、プロンプトキャッシュのミス原因を返す Cache Diagnostics（cache_miss_reason 6種）、Opus 4.8 の会話途中 system メッセージ（キャッシュ維持）、拒否種別を返す stop_details、Workload Identity Federation・APIキー有効期限設定、7月の Admin API User Management ベータ・HIPAA セルフサービス設定、Claude Opus 5 対応の thinking disabled 制限（xhigh/maxで400エラー）・Mid-conversation tool changes・fallbacks defaultモード、8月前半の拒否時課金廃止の明確化・Advisor Tool max_tokensパラメータ・Compliance APIのCowork/Claude Code統合カバー・EU AI Act対応ウォーターマーキングに加え、8月19〜20日集中リリースの Computer use tool GA・新登場 Browser use tool・Files/Skills/Admin API GA・Python SDK v1.0（破壊的変更多数）、9月1日の Fable 5.1/Mythos 5.1リリースに伴うtool_choice制限・thinking保持ルール変更・キャッシュ90%値下げ・Per-Message Effort（9月3日Google Cloud対応拡大）、9月14日のOn-demand conversation compaction（任意タイミングでの会話圧縮ベータ）・9月18日のCompliance APIがClaude in Chromeセッションに対応、9月22日のClaude Opus 5.5リリース（thinking無効化不可・tool_choice any/tool廃止等のAPI破壊的変更）・Inline tools beta（会話途中でのツール定義変更）、9月23日のCache Diagnostics GA化、9月24日のRefusal課金の再開（bio/frontier_llm/reasoning_extractionの3カテゴリは出力前の拒否でも課金）・Compliance API Activity Feedが名称・タイトルを返さなくなった破壊的変更・Claude for Microsoft 365セッションのGA化まで、対応モデル・betaヘッダー・コード例つきで横断解説する。 2026-09-29更新: Claude Sonnet 5.5（9/28）のリリースと5つのAPI破壊的変更を第22章に追加。2026-10-03更新: Claude Sonnet 4.5の廃止通知（9/30、リタイアは11/30・移行先Sonnet 5.5）を第23章に追加。2026-10-09更新: Claude Haiku 5.5（10/7、$0.10/$0.50・Haiku 4.5からの破壊的変更）・Sonnet 5.5のキャッシュ読取半額化・Models APIの`line`/`thinking.types.disabled`/`server_tools`フィールドを第24章に追加。 2026-11-19更新: 第32章に Linked billing（11/17 ベータ）と、Compliance API のセキュリティポスチャ（11/05 ベータ）などを追記。 2026-11-28更新: 第33章に Enterprise Frontier Safeguards（beta・11/23）と組織 webhook の external_storage イベント、Opus 4.5 の廃止通知を追加。"
 draft: false
 ---
 
@@ -934,6 +934,40 @@ SDK には `client.beta.messages.thread(...)` のヘルパーがあり、`thread
 | 11/16 | **テキスト透かしの対象を拡大**: Claude Opus 4.6・Opus 4.5・Sonnet 4.5・Haiku 4.5 のテキストにも、対応プラットフォームで透かしが付く。リクエストで `temperature`・`top_p`・`top_k` を既定以外の値にすると、透かしが付かないことがある（第30章の続き） |
 
 出典: [Claude Platform リリースノート（2026-11-05・11-12・11-16・11-17）](https://platform.claude.com/docs/en/release-notes/overview) ／ [組織の課金連携（Claude Platform ドキュメント）](https://platform.claude.com/docs/en/manage-claude/oauth-apps/organization-billing-connections)
+
+---
+
+## 33. 【2026-11-28追記】Enterprise Frontier Safeguards（ベータ・2026-11-23）と、組織 webhook の保管先イベント
+
+### Enterprise Frontier Safeguards（EFS）— ゼロデータ保持を、顧客のバケットに暗号化コピーを置く形で
+
+**2026-11-23（PT）**、Claude Platform・Claude Platform on AWS・Claude Models on Google Cloud（Anthropic managed）で、**Enterprise Frontier Safeguards（EFS）がベータで始まりました**（公式リリースノート）。
+
+| 項目 | 内容（公式リリースノート） |
+|---|---|
+| **何か** | 適格な組織が、Claude の**最も高性能なモデル**を使うときの **Zero Data Retention（ZDR）** |
+| **データの扱い** | **Anthropic はプロンプトとレスポンスを保持しません**。そのかわり、**暗号化したコピー（Sealed Safety Data）**が、**顧客自身のクラウドアカウントのバケット**に送られます |
+| **対象外** | **Anthropic が管理するストレージ上のワークスペースは EFS の対象外**です（その場合は Anthropic が Sealed Safety Data を保管するため） |
+| **利用開始** | 公式のセットアップガイドで申し込みます |
+| **状態** | ベータ |
+
+**本稿で確認できていないこと**: 「最も高性能なモデル」にどのモデルが含まれるか、適格性の条件、料金は、リリースノートの文面からは分かりません（公式の「Model-specific data retention requirements」の節を参照）。Fable 5.2・Mythos 5.2 などが対象かどうかを、本稿は断定しません。
+
+### 組織 webhook に保管先のイベント（ベータ）
+
+同日、**組織 webhook（ベータ）**に2つのイベントが加わりました。顧客が所有するストレージ（上の EFS のバケット）の**毎日のチェック**の結果を知らせます。
+
+| イベント | 送られる条件 |
+|---|---|
+| `external_storage.failed` | 顧客所有のストレージとして使うバケットが、毎日のチェックに**失敗**したとき |
+| `external_storage.recovered` | チェックに**再び通った**とき |
+
+### 同日のその他の更新
+
+- **Claude Opus 4.5 の廃止通知**（リタイアは 2027-01-22、移行先は Opus 5.5）。詳細は [Anthropic モデル廃止スケジュール & 移行ガイド](/mdTechKnowledge/blog/anthropic-model-deprecation-migration/) の第15章にまとめました。
+- **Enterprise Analytics API の過少計上の修正**: [Anthropic Enterprise Analytics API 完全ガイド](/mdTechKnowledge/blog/anthropic-enterprise-analytics-api/) の 2026-11-28 追記を参照。
+
+出典: [Claude Platform リリースノート（2026-11-23）](https://platform.claude.com/docs/en/release-notes/overview) ／ [Enterprise Frontier Safeguards（Claude Platform ドキュメント）](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/overview) ／ [組織 webhook（保管先のイベント）](https://platform.claude.com/docs/en/manage-claude/organization-webhooks#customer-owned-storage-events)
 
 ---
 
