@@ -3,8 +3,8 @@ title: "Claude Cowork アップデートまとめ"
 date: 2026-04-26
 category: "Claude技術解説"
 tags: ["Claude", "Cowork", "エージェント", "Claude Desktop", "Computer Use", "KPMG", "Claude for Legal", "Finance Agents"]
-excerpt: "AnthropicのデスクトップAIエージェント機能「Claude Cowork」のリリースから2026年4月GA移行・Live Artifacts・Amazon Bedrock対応・Claude for Small Business・PwC 拡大パートナーシップ・KPMG Digital Gateway（276,000人 / 138 か国 / 2026-05-19）・Claude for Legal（20+ MCPコネクタ・12 practice-area プラグイン、2026-05-12）・Finance Agents 10 テンプレート（2026年5月）・Cowork 5時間制限2倍キャンペーン（2026年6月）・エンタープライズ向けコネクタ一括認可EMA（Okta／2026-06-18ベータ）・Cowork の Web/iOS/Android 展開とリモートセッション（2026-07-07）・Claude for Teachers 米国K-12教育者向け無料プログラム（2026-07-14）・Chrome サイドパネルの完全 Cowork セッション化（会話とスキル/コネクタを desktop/web/mobile と共有、ブラウザ内クリック・フォーム入力等の実アクション対応、Max/Team から展開、2026-08-12）・Claude Tag が新体験へ完全移行（チャンネルメモリ・スタンディングインストラクション・ambient mode、2026-08-03）・Cowork Built-in Browser（デスクトップアプリ専用の隔離ブラウザでナビゲート・クリック・入力、ユーザーのタブ/パスワードは非共有、2026-08-26）・Smart Reports（Enterprise向けベータ、チームの利用状況・コスト・スキル候補を自動分析）・CoworkとChatが1つのClaudeに統合（Claude Docs/Claude Slides新設・Design会話内対応、Pro/Maxから数週間かけてロールアウト、2026-09-16）・Claude Tagがチャンネルでの個人コネクタに対応（レビューモード/オートモード、Teamプランでロールアウト中、2026-09-24）・Claude for Google Workspace（Docs/Sheets/Slidesのサイドバー＋コネクタ、公開ベータ、2026-10-06）・Claude Desktop v2.16120.0〜v2.31226.0のCowork関連更新（スケジュールタスクの既定がAutomatically approveに、macOS 14以降必須、11月10日のUnified Claude全組織オン）までのアップデートをリリース順に整理。 2026-11-19更新: Claude Meetings（11/12 ベータ）、Claude Whiteboards・Claude Sheets（11/10 ベータ）、Dashboards から Claude Data への改称（GA）を追記。"
-updatedDate: 2026-11-19
+excerpt: "AnthropicのデスクトップAIエージェント機能「Claude Cowork」のリリースから2026年4月GA移行・Live Artifacts・Amazon Bedrock対応・Claude for Small Business・PwC 拡大パートナーシップ・KPMG Digital Gateway（276,000人 / 138 か国 / 2026-05-19）・Claude for Legal（20+ MCPコネクタ・12 practice-area プラグイン、2026-05-12）・Finance Agents 10 テンプレート（2026年5月）・Cowork 5時間制限2倍キャンペーン（2026年6月）・エンタープライズ向けコネクタ一括認可EMA（Okta／2026-06-18ベータ）・Cowork の Web/iOS/Android 展開とリモートセッション（2026-07-07）・Claude for Teachers 米国K-12教育者向け無料プログラム（2026-07-14）・Chrome サイドパネルの完全 Cowork セッション化（会話とスキル/コネクタを desktop/web/mobile と共有、ブラウザ内クリック・フォーム入力等の実アクション対応、Max/Team から展開、2026-08-12）・Claude Tag が新体験へ完全移行（チャンネルメモリ・スタンディングインストラクション・ambient mode、2026-08-03）・Cowork Built-in Browser（デスクトップアプリ専用の隔離ブラウザでナビゲート・クリック・入力、ユーザーのタブ/パスワードは非共有、2026-08-26）・Smart Reports（Enterprise向けベータ、チームの利用状況・コスト・スキル候補を自動分析）・CoworkとChatが1つのClaudeに統合（Claude Docs/Claude Slides新設・Design会話内対応、Pro/Maxから数週間かけてロールアウト、2026-09-16）・Claude Tagがチャンネルでの個人コネクタに対応（レビューモード/オートモード、Teamプランでロールアウト中、2026-09-24）・Claude for Google Workspace（Docs/Sheets/Slidesのサイドバー＋コネクタ、公開ベータ、2026-10-06）・Claude Desktop v2.16120.0〜v2.31226.0のCowork関連更新（スケジュールタスクの既定がAutomatically approveに、macOS 14以降必須、11月10日のUnified Claude全組織オン）までのアップデートをリリース順に整理。 2026-11-19更新: Claude Meetings（11/12 ベータ）、Claude Whiteboards・Claude Sheets（11/10 ベータ）、Dashboards から Claude Data への改称（GA）を追記。 2026-11-28更新: 11/20 の Computer use（ベータ・Team と Enterprise）と iOS アプリの見た目の刷新、11/24 の Artifact のアプリ化（ベータ）・月次 recap の正式化・接続アプリとのファイル受け渡し（ベータ）を追記。"
+updatedDate: 2026-11-28
 draft: false
 ---
 
@@ -698,6 +698,35 @@ Enterprise 向けのセキュリティ更新の「おまけ」として、管理
 > **本稿で扱わないもの**: Issue には「Claude for Manufacturing（11/12）」もありましたが、公式のリリースノートやヘルプセンターでは確認できなかったため、載せていません。
 
 出典: [Introducing Claude Whiteboards, Claude Sheets, and Claude Data（claude.com、2026-11-10）](https://claude.com/blog/sheets-whiteboards-data) ／ [Add Claude to your meetings — Claude Meetings（Claude ヘルプセンター）](https://support.claude.com/en/articles/18325154) ／ [Claude apps リリースノート](https://support.claude.com/en/articles/12138966-release-notes)
+
+---
+
+## 【2026-11-28追記】Computer use（ベータ）・iOS の刷新・Artifact のアプリ化（11月20〜24日）
+
+Claude apps のリリースノート（2026-11-20、2026-11-24）から、Cowork と同じ Claude apps まわりの新しい項目を整理します。
+
+### 11/20
+
+| 項目 | 内容（公式リリースノート） |
+|---|---|
+| **Computer use（ベータ）** | **Team と Enterprise のプラン向け**にベータで公開。**組織へ順次**提供されます。Claude Desktop の**新しい Claude の画面**で使え、Web とモバイルでは「Computer access」をオンにしている場合に使えます |
+| **Claude Mobile の見た目の刷新** | **iOS から順次**。チャット・プロジェクト・プランは変わらず、設定は不要です。**新しい見た目には iOS 26 以降が必要**です |
+
+> **注意**: この Computer use のリリースノートの項目は、**Cowork を名指ししていません**。Cowork 専用の機能なのか、Claude Desktop の新しい画面の機能なのかは、公式の文面からは分かりません。Cowork の記述と混同しないでください。
+
+### 11/24
+
+| 項目 | 内容（公式リリースノート） |
+|---|---|
+| **Artifact をアプリとしてインストール（ベータ）** | Claude が作った artifact を、**Mac または Windows のアプリ**として入れられます。専用のウィンドウとアイコンが付きます |
+| **接続アプリとのファイルの受け渡し（ベータ）** | Claude が、**接続済みのアプリへファイルを送る**、または**アプリが差し出すファイルを保存する**ことができます。**Pro・Max・Ultra で順次**、**Team と Enterprise ではオーナーが有効にした場合**に使えます |
+| **月次 recap（Settings の Reflect）がベータを終了** | **Free・Pro・Max・Ultra**で、Web・Claude Desktop・iOS・Android から使えます。**Claude Code のセッションと、クラウドの Cowork タスクも recap に含められる**ようになり、保存済みの recap を削除できます |
+
+**使い分けの目安（本稿の整理）**: Artifact のアプリ化は、チームで共有している artifact を**日常のツールとして常駐**させたい場合に向きます。接続アプリとのファイル受け渡しは、**Team・Enterprise ではオーナーの有効化が必要**なので、導入前に管理者に確認してください。
+
+**本稿で確認できていないこと**: Computer use のベータで、どのアプリや操作が対象か、料金、制限は、リリースノートの文面に載っていません。
+
+出典: [Claude apps リリースノート（Claude ヘルプセンター）](https://support.claude.com/en/articles/12138966-release-notes)（2026-11-20・2026-11-24。2026-11-28 確認）
 
 ---
 
