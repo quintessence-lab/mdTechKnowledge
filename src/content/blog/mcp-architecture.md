@@ -1,10 +1,10 @@
 ---
 title: "MCP (Model Context Protocol) アーキテクチャ詳細"
 date: 2026-04-26
-updatedDate: 2026-11-07
+updatedDate: 2026-11-28
 category: "Claude技術解説"
 tags: ["MCP", "Claude Code", "JSON-RPC", "GitHub", "OAuth", "プロトコル", "Claude for Legal", "ステートレス", "SEP-2577", "SEP-2663", "Sampling", "非推奨ポリシー", "MCP Apps", "Extensions", "JSON Schema 2020-12", "W3C Trace Context"]
-excerpt: "MCPの概要・アーキテクチャ・トランスポート・JSON-RPC・OAuth・プロセスモデルに加え、v2.1仕様（Server Cards・メディアサポート・Tasks primitive）、2026年MCPロードマップ（transport scalability/agent communication/governance/enterprise readiness/エンタープライズSSO・監査トレイル・ガバナンス成熟化（貢献者ラダー/委任モデル/憲章）・新コアメンテナー）、MCP Apps（SEP-1865）、**2026-07-28 に正式リリースされたMCP新仕様**（プロトコルステートレス化＝Mcp-Session-Id 廃止、MCP Apps の HTML UI、Tasks Extension 再設計）、MCP Dev Summit NA、Streamable HTTPスケーラビリティ課題、AAIFガバナンス移管後の動向、Claude for Legal で公開された20+ MCPコネクタ、約20万サーバーに影響した重大脆弱性事案、さらに新仕様で制定された SEP-2577 の非推奨ポリシー（Active/Deprecated/Removed の3段階・最低12ヶ月）と Sampling/Roots/Logging の deprecated 化、**2026-08-22 公開の新ロードマップ**（Agentic Messaging・HTTP-native transport 全面化・Agent Identity/DPoP/WIF・ツールプリミティブ改善・SDK DX の5優先領域と SEP 加速レビュー）、**2026-08-24 に GA となった Enterprise-managed authorization for MCP connectors**（Datadog・Notion・Slackが新規対応、公開MCPサーバー950以上）、**Claude Code v2.1.259の`managedMcpServers`マネージド設定・無人ホスト向け`--permission-prompts none`**、2026-09-22 に Claude API の MCP コネクタへ加わった**`mcp-client-2026-09-15`（サーバーが返したツール一覧を`mcp_tool_listing`ブロックとして記録・固定。Inline toolsと併用すると会話途中でMCPツールセットを追加可能）**までの参照リンクを網羅"
+excerpt: "MCPの概要・アーキテクチャ・トランスポート・JSON-RPC・OAuth・プロセスモデルに加え、v2.1仕様（Server Cards・メディアサポート・Tasks primitive）、2026年MCPロードマップ（transport scalability/agent communication/governance/enterprise readiness/エンタープライズSSO・監査トレイル・ガバナンス成熟化（貢献者ラダー/委任モデル/憲章）・新コアメンテナー）、MCP Apps（SEP-1865）、**2026-07-28 に正式リリースされたMCP新仕様**（プロトコルステートレス化＝Mcp-Session-Id 廃止、MCP Apps の HTML UI、Tasks Extension 再設計）、MCP Dev Summit NA、Streamable HTTPスケーラビリティ課題、AAIFガバナンス移管後の動向、Claude for Legal で公開された20+ MCPコネクタ、約20万サーバーに影響した重大脆弱性事案、さらに新仕様で制定された SEP-2577 の非推奨ポリシー（Active/Deprecated/Removed の3段階・最低12ヶ月）と Sampling/Roots/Logging の deprecated 化、**2026-08-22 公開の新ロードマップ**（Agentic Messaging・HTTP-native transport 全面化・Agent Identity/DPoP/WIF・ツールプリミティブ改善・SDK DX の5優先領域と SEP 加速レビュー）、**2026-08-24 に GA となった Enterprise-managed authorization for MCP connectors**（Datadog・Notion・Slackが新規対応、公開MCPサーバー950以上）、**Claude Code v2.1.259の`managedMcpServers`マネージド設定・無人ホスト向け`--permission-prompts none`**、2026-09-22 に Claude API の MCP コネクタへ加わった**`mcp-client-2026-09-15`（サーバーが返したツール一覧を`mcp_tool_listing`ブロックとして記録・固定。Inline toolsと併用すると会話途中でMCPツールセットを追加可能）**までの参照リンクを網羅 2026-11-28更新: Claude Code v2.1.332 の MCP サーバーのスキル配信（beta）と、MCP 公式ブログ「2周年」の数値を追記。"
 draft: false
 ---
 
@@ -1496,6 +1496,38 @@ Ruby SDK のリリースノートによると、v1.9.0 で **Skills 拡張（SEP
 **注意（未確認）**: 「Ruby SDK が Tier 1 に昇格した」という情報は、公式の SDK リリースページと SDK ティア制度のページでは確認できませんでした。ティア制度の公式ページは、各ティアの要件（Tier 1 は適合テスト 100% 合格など）を定めていますが、SDK ごとの現在のティアは載せていません。ティアを判断材料にする場合は、公式の SDK 一覧で最新の状況を確認してください。
 
 出典: [TypeScript SDK リリース（v2.4.0）](https://github.com/modelcontextprotocol/typescript-sdk/releases) ／ [Ruby SDK リリース（v1.9.0）](https://github.com/modelcontextprotocol/ruby-sdk/releases) ／ [SDK Tiering System（MCP 公式）](https://modelcontextprotocol.io/community/sdk-tiers)
+
+---
+
+## 【2026-11-28追記】Claude Code が MCP サーバーのスキルに対応（v2.1.332・beta）と、MCP 公式ブログ「2周年」
+
+### Claude Code v2.1.332 — MCP サーバーが配るスキルを使える（beta）
+
+Claude Code CHANGELOG によると、**v2.1.332（2026-11-24 PT）で「skills from MCP servers（beta）」が追加**されました。2026-11-07 追記の SDK 側（TypeScript SDK v2.4.0 の Skills over MCP）に対する、**クライアント側の対応**にあたります。
+
+| 項目 | 内容 |
+|---|---|
+| **表示** | MCP サーバーのスキルは、`/` メニューに **`サーバー名:スキル名`** の形で出ます。他のスキルは従来の名前のままです |
+| **状態** | **beta** です |
+| **関連フック** | 同じ v2.1.332 で **`PreSkillShellCommand` フック**が追加されました。スキルやコマンドの読み込み時に、**その中のインラインシェルコマンドを拒否**できます |
+| **予約名の変更** | 同バージョンで、computer use をオンにした Mac では **`computer-use` が予約済みのスキル名**になり、同名のユーザースキルは読み込まれません |
+
+**運用上の見方（本稿の整理）**: 外部の MCP サーバーが配るスキルは、サーバー提供者が書いた手順をそのまま取り込む経路になります。**信頼できるサーバーに限る**こと、組織では `PreSkillShellCommand` フックでインラインシェルの実行を検査・拒否できることを、あらかじめ決めておくと安全です。
+
+### MCP 公式ブログ「Two Years of MCP Builders」（2026-11-24）
+
+MCP 公式ブログ（David Soria Parra 氏・Den Delimarsky 氏、2026-11-24 付）が、2年間を振り返っています。確認できた内容は次のとおりです。
+
+- **SDK のダウンロード**: 「累計 50 億件を超えた」（過去1年で 45 億件超）。チャートでは、**2025年11月に月 9,000 万件超**、**2026-11-23 時点の直近30日で 7 億件超**。対象は Python・TypeScript・C#・Rust・Ruby の SDK で、C# と Rust は月次データがある範囲に限られます。上の「まとめ」にある「2026年7月28日時点で累計10億件」とは、数え方と時点が異なる可能性があります（本稿では差を解消できていません）。
+- **Skills over MCP**: 同ブログは「beta」と述べており、タイムラインには「Skills over MCP beta in October」（2026年10月）とあります。**対応するサーバー名は挙げていません**。
+- **経緯**: MCP は2024年夏に始まり、Anthropic が **2024-11-25** にオープンソース化しました。仕様のリリースは 2024-11-05・2025-03-26・2025-06-18・2025-11-25・**2026-07-28**（プロトコルをステートレスにした、公開以来最大の改訂）。ガバナンスは2025年7月に整備され、2025年12月に Linux Foundation 配下の Agentic AI Foundation に加わりました。
+- **拡張**: 最初の公式拡張は **MCP Apps**（2026年1月発表）。**Enterprise-Managed Authorization は安定版の拡張**になりました。**Events は2026年11月に beta** に到達。大きなファイル向けの拡張はドラフトで、ワーキンググループが試作中です。
+- **コミュニティ**: コントリビューターは 2,500 人超。2026年は4大陸の約10都市でイベントを開催（MCP Dev Summit New York は4月、約1,200人）。
+- **次の仕様**: 2027年3月のリリースを予定しています（ブログの「March of next year」）。
+
+**確認できなかった点**: 一部の二次情報には「**Tasks と Elicitation が GA**」「**レジストリの登録サーバー 64,935 件**」「**Ruby SDK が Tier 1 に昇格**」とありますが、このブログ記事には**いずれも記載がありません**。本稿では事実として扱いません（Ruby SDK の Tier については 2026-11-07 追記の注意も参照）。
+
+出典: [Two Years of MCP Builders（MCP 公式ブログ）](https://blog.modelcontextprotocol.io/posts/mcp-turns-two/) ／ [Claude Code CHANGELOG（v2.1.332）](https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md)（いずれも 2026-11-28 確認）
 
 ---
 
