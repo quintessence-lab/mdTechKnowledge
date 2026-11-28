@@ -1,10 +1,10 @@
 ---
 title: "Claude Code Review（GitHub PR 自動レビュー）完全ガイド — セットアップ・課金・REVIEW.md カスタマイズ"
 date: 2026-06-07
-updatedDate: 2026-11-03
+updatedDate: 2026-11-28
 category: "Claude技術解説"
 tags: ["Claude Code", "Code Review", "GitHub", "PR", "自動レビュー", "マルチエージェント", "Team", "Enterprise", "DevOps"]
-excerpt: "Anthropic の Code Review は、GitHub App 経由で PR に自動でインラインコメントを付けるマネージド・マルチエージェント製品（2026年3月9日ローンチ、Team/Enterprise 向け research preview）。手動の /code-review・/ultrareview とは別物。PR が開くと専門エージェント群が並列で diff とコードベースを分析し、ロジックエラー・脆弱性・境界条件・既存バグを 🔴🟡🟣 の重大度付きで指摘する。GitHub App のセットアップ手順、3つのレビューモード、課金（平均 $15–25/review・usage credits・spend cap）、REVIEW.md / CLAUDE.md によるカスタマイズ、/code-review・/ultrareview との違いまでを公式ドキュメント一次ソースで整理する。"
+excerpt: "Anthropic の Code Review は、GitHub App 経由で PR に自動でインラインコメントを付けるマネージド・マルチエージェント製品（2026年3月9日ローンチ、Team/Enterprise 向け research preview）。手動の /code-review・/ultrareview とは別物。PR が開くと専門エージェント群が並列で diff とコードベースを分析し、ロジックエラー・脆弱性・境界条件・既存バグを 🔴🟡🟣 の重大度付きで指摘する。GitHub App のセットアップ手順、3つのレビューモード、課金（平均 $15–25/review・usage credits・spend cap）、REVIEW.md / CLAUDE.md によるカスタマイズ、/code-review・/ultrareview との違いまでを公式ドキュメント一次ソースで整理する。 2026-11-28更新: ローカルの /code-review がバグと CLAUDE.md 違反だけを報告するようになった変更（v2.1.328）を追記。"
 draft: false
 ---
 
@@ -256,6 +256,24 @@ Claude Code **v2.1.316**（2026-10-31）で、Code Review の analytics ペー�
 - **使いどころ**（本稿の整理）: §1 の重大度マーカー（🔴 Important / 🟡 Nit / 🟣 Pre-existing）の内訳が時系列で見えるため、`REVIEW.md` で「Nit の上限」や「Important の定義」を調整した前後の効果を、指摘の重要度構成の変化で確認できます。
 
 出典: [Claude Code CHANGELOG（v2.1.316）](https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md)
+
+---
+
+## 11. 【2026-11-28追記】ローカル `/code-review` が「バグと CLAUDE.md 違反だけ」を報告するように（v2.1.328・v2.1.329）
+
+Claude Code CHANGELOG によると、**ローカルの手動 `/code-review`**（§6 の列）が v2.1.328（2026-11-18 PT）で次のように変わりました。**GitHub App 版の Code Review（本製品）の変更ではありません**。
+
+| 変更 | 内容 |
+|---|---|
+| **報告の対象** | 多くのモデルで、**バグと CLAUDE.md 違反だけ**を報告します。再利用・整理・効率の指摘は `/simplify` の役割です |
+| **指摘の分類** | 各指摘に **Important・Pre-existing・Nit** の区分が付き、**各要約の末尾に修正案**が付きます（§1 の重大度マーカーと同じ3区分です） |
+| **指摘がないとき** | 「Code review found no issues.」と表示されます |
+| **対象の既定（v2.1.329）** | 対象を指定しない `/code-review` は、**既定ブランチと比べてブランチ全体**をレビューします |
+| **`--fix` の安全側の挙動（v2.1.329）** | `/code-review <pr> --fix` は、`gh pr diff` が拒否または失敗した場合、レビューせずに止まります |
+
+**使い分けの目安（本稿の整理）**: §6 の補足のとおり、`/simplify` と `/code-review` は役割が分かれていました。今回の変更で、ローカルの `/code-review` は「バグ探索と CLAUDE.md 準拠」に、さらに絞られたことになります。クリーンアップも欲しい場合は、`/simplify` を別に実行してください。
+
+出典: [Claude Code CHANGELOG（v2.1.328・v2.1.329）](https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md)（2026-11-28 確認）
 
 ---
 
