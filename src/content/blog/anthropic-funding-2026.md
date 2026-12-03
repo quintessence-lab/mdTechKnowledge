@@ -1,10 +1,10 @@
 ---
 title: "Anthropic 大型資本調達ラウンド — Amazon $5B/$100B AWSコミット・Google 最大$40B 投資・Series G $380B → Series H $965B評価額（OpenAI超）の戦略的意義"
 date: 2026-04-26
-updatedDate: 2026-10-24
+updatedDate: 2026-12-03
 category: "一般リサーチ"
 tags: ["Anthropic", "Amazon", "Google", "AWS", "GCP", "Trainium", "TPU", "投資", "クラウドインフラ", "Claude", "Series G", "Series H", "CoreWeave", "Blackstone", "Goldman Sachs", "合弁会社", "EPAM", "Dragoneer", "Greenoaks", "Sequoia", "Altimeter", "Gates Foundation", "公益", "IPO", "S-1", "SEC", "Micron", "Samsung", "SK hynix", "Fluidstack", "データセンター", "HBM", "半導体", "Apollo", "プライベートクレジット", "Decart"]
-excerpt: "2026年4月にAnthropicが立て続けに発表したAmazon・Googleからの巨額投資ラウンドと、Series G $380B評価額調達・年間収益ランレート $30B 突破（OpenAI 逆転）・CoreWeave との計算インフラ個別契約を整理。2026年5月3日発表のBlackstone・H&F・Goldman Sachs との$1.5Bエンタープライズ AI サービス合弁会社、5月7日発表のEPAM Systems との戦略的多年契約、5月8日 Fortune 報道『単一四半期で80倍成長』、5月12日 Bloomberg 報道の$30B 調達ラウンド合意確定（評価額 $900B 超、ARR $45B）、5月14日 Gates Foundation との $200M／4年 grant partnership（医療・K-12教育・経済モビリティ）まで追補。さらに2026年5月28日発表の Series H — $65B 調達・post-money $965B 評価額（OpenAI を上回り AI スタートアップ史上最高）・年率 run-rate revenue $47B 到達・ハイパースケーラー既コミット $15B（Amazon $5B 含む）、6月1日（PT）に SEC へ機密ドラフト S-1 を提出した IPO 申請開始、Google製カスタムTPUのリース資金を賄うApollo/Blackstoneのプライベートクレジット（第1弾$35B完了・2026年8月時点で第2弾最低$36B打診中）に加え、2026年7月末のGoogle支援$15Bデット調達、8月13日のDecart AI買収交渉（$6B・未確定）、8月時点で収益ランレート$65B突破・Q2収益$11.5B（前年同期比約15倍）、8月18日報道のIPO前リボルビング・クレジットファシリティが目標$10Bを超過見込み（主要行に約$1.25Bずつコミット要請）、9月4日報道の累計調達総額$130B超・IPO評価額ターゲット$2兆規模、SPV経由で60日間に$71Bのチップリース債務を積み上げ（オフバランスシート、Broadcomがシニアトランシェ保証）・Fortune10のうち8社がClaude顧客化まで追補。"
+excerpt: "2026年4月にAnthropicが立て続けに発表したAmazon・Googleからの巨額投資ラウンドと、Series G $380B評価額調達・年間収益ランレート $30B 突破（OpenAI 逆転）・CoreWeave との計算インフラ個別契約を整理。2026年5月3日発表のBlackstone・H&F・Goldman Sachs との$1.5Bエンタープライズ AI サービス合弁会社、5月7日発表のEPAM Systems との戦略的多年契約、5月8日 Fortune 報道『単一四半期で80倍成長』、5月12日 Bloomberg 報道の$30B 調達ラウンド合意確定（評価額 $900B 超、ARR $45B）、5月14日 Gates Foundation との $200M／4年 grant partnership（医療・K-12教育・経済モビリティ）まで追補。さらに2026年5月28日発表の Series H — $65B 調達・post-money $965B 評価額（OpenAI を上回り AI スタートアップ史上最高）・年率 run-rate revenue $47B 到達・ハイパースケーラー既コミット $15B（Amazon $5B 含む）、6月1日（PT）に SEC へ機密ドラフト S-1 を提出した IPO 申請開始、Google製カスタムTPUのリース資金を賄うApollo/Blackstoneのプライベートクレジット（第1弾$35B完了・2026年8月時点で第2弾最低$36B打診中）に加え、2026年7月末のGoogle支援$15Bデット調達、8月13日のDecart AI買収交渉（$6B・未確定）、8月時点で収益ランレート$65B突破・Q2収益$11.5B（前年同期比約15倍）、8月18日報道のIPO前リボルビング・クレジットファシリティが目標$10Bを超過見込み（主要行に約$1.25Bずつコミット要請）、9月4日報道の累計調達総額$130B超・IPO評価額ターゲット$2兆規模、SPV経由で60日間に$71Bのチップリース債務を積み上げ（オフバランスシート、Broadcomがシニアトランシェ保証）・Fortune10のうち8社がClaude顧客化まで追補。 2026-12-03更新: 11月18日の IPO 価格決定（1株 $83.00・980,000,000 株）と11月19日の Nasdaq 上場を第5章補遺4に追記。"
 draft: false
 ---
 
@@ -532,6 +532,27 @@ Anthropicは、**SPV（特別目的事業体）がチップを購入しAnthropic
 出典: [Investing in the public benefit（Anthropic）](https://www.anthropic.com/news/public-benefit-fund)（2026-10-18）
 
 ---
+
+## 第5章補遺4: 【2026-12-03追記】IPO の確定 — 価格 $83.00・980,000,000 株・Nasdaq「ANT」で上場
+
+資金調達の最終段階として、Anthropic は **2026年11月18日に、公式発表で IPO の価格決定を示しました**（Anthropic 公式発表、SEC EDGAR で確認）。
+
+| 項目 | 内容 | 確認先 |
+|:---|:---|:---|
+| 価格 | **1株 $83.00**（11/10 に示した想定レンジ $70.00〜$78.00 を上回る） | Anthropic 公式（11/18） |
+| 株数 | **980,000,000 株**（Anthropic が 956,351,354 株、既存株主が 23,648,646 株）。引受人の追加購入権は最大 147,000,000 株（30日間） | Anthropic 公式（11/18） |
+| 上場 | **2026-11-19** に Nasdaq Global Select Market で取引開始（ティッカー「ANT」）、受渡しは11月20日の予定 | Anthropic 公式、SEC EDGAR（424B4、11/19 提出） |
+| 募集総額（本稿の計算） | 980,000,000 株 × $83.00 ＝ **約 $813.4億**。うち Anthropic の分は 956,351,354 株 × $83.00 ＝ **約 $793.8億**（いずれも引受手数料などを引く前） | 公式の数字ではなく、本稿の計算 |
+
+- **既存株主の売出し分の代金は Anthropic に入りません**（公式発表の説明）。上の「約 $793.8億」が、会社に入る額の上限の目安で、手数料などを引いた最終の調達額は、424B4 の本文（約14MB）を本稿では読めていないため**未確認**です。
+- **評価額**: 報道では、**約 $1.5兆**（全株式・オプション・留保分を含む数え方）と**約 $1.08兆**（IPO 後の発行済み株式ベース）など**数え方で食い違い**、公式発表に評価額の記載はありません。9月4日の報道にあった「IPO 評価額ターゲット $2兆」とは、数字が異なります。
+- **取引日の数字（初値 $111.50・初日終値 $97.17、11/24 に IPO 価格割れ、11/27 は $91.88 前後）は報道ベース**で、取引所の公式データでは確認していません。値動きの詳細と食い違いは、[Anthropic 上場計画の全体像](/blog/anthropic-ipo-roadmap-2026/)を参照してください。
+- **前の章との関係**: 第5章補遺3の Public Benefit Fund（株式の5%）は、IPO 価格を起点に、株価が50%上昇するごとに最大2%を追加できる枠組みです（S-1 の記述。[S-1 の記事](/blog/anthropic-ipo-s1-filing/)を参照）。
+
+出典: [Anthropic prices initial public offering（Anthropic、2026-11-18）](https://www.anthropic.com/news/anthropic-prices-initial-public-offering) ／ [Anthropic, PBC — 424B4（SEC EDGAR、提出日 2026-11-19、受付番号 0001628280-26-074944）](https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/)
+
+---
+
 
 ## 第6章: Claudeおよびmd読者への含意
 
