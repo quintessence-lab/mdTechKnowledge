@@ -1,10 +1,10 @@
 ---
 title: "Anthropic モデル廃止スケジュール & 移行ガイド — 1Mコンテキストβ廃止・Sonnet/Opus 4 廃止の対応"
 date: 2026-05-02
-updatedDate: 2026-11-28
+updatedDate: 2026-12-03
 category: "Claude技術解説"
 tags: ["Claude", "Anthropic", "API", "モデル廃止", "移行", "1Mコンテキスト", "Sonnet 4", "Opus 4", "Opus 4.1", "Opus 4.8", "Sonnet 4.5", "Sonnet 5.5", "extended thinking", "Agent SDK", "課金"]
-excerpt: "2026年4月30日に1Mコンテキストβ（context-1m-2025-08-07）が廃止、2026年6月15日にSonnet 4 (claude-sonnet-4-0)とOpus 4 (claude-opus-4-0)が廃止された（リタイア済み）。本稿では緊急度の高い2件の廃止について、影響範囲・移行手順・extended thinkingの変更点・テストスニペット・ロールバック戦略まで体系的に整理する。【2026-06-08更新】6/15は同日にAgent SDK／claude -p（headless）の課金分離（独立クレジットプール: Pro $20／Max 5x $100／Max 20x $200、ロールオーバーなし）も発生（§10）。さらに2026-06-05にOpus 4.1（claude-opus-4-1-20250805）がDeprecated通知され、2026-08-05リタイア・移行先claude-opus-4-8に確定。【2026-06-16更新】6/15のSonnet 4／Opus 4リタイアは実施済み。旧モデルID指定はエラー化するため移行完了の確認を推奨。【2026-08-06更新】Opus 4.1も予定通り8/5にリタイア完了を公式ページで確認、未移行はエラーになる。【2026-09-30更新】Claude Sonnet 4.5（claude-sonnet-4-5-20250929）の廃止を新たに通知、Claude APIでのリタイアは2026年11月30日・移行先はClaude Sonnet 5.5。 2026-11-28更新: Claude Opus 4.5 の廃止通知（2026-11-23、リタイアは2027-01-22）を第15章に追記。"
+excerpt: "2026年4月30日に1Mコンテキストβ（context-1m-2025-08-07）が廃止、2026年6月15日にSonnet 4 (claude-sonnet-4-0)とOpus 4 (claude-opus-4-0)が廃止された（リタイア済み）。本稿では緊急度の高い2件の廃止について、影響範囲・移行手順・extended thinkingの変更点・テストスニペット・ロールバック戦略まで体系的に整理する。【2026-06-08更新】6/15は同日にAgent SDK／claude -p（headless）の課金分離（独立クレジットプール: Pro $20／Max 5x $100／Max 20x $200、ロールオーバーなし）も発生（§10）。さらに2026-06-05にOpus 4.1（claude-opus-4-1-20250805）がDeprecated通知され、2026-08-05リタイア・移行先claude-opus-4-8に確定。【2026-06-16更新】6/15のSonnet 4／Opus 4リタイアは実施済み。旧モデルID指定はエラー化するため移行完了の確認を推奨。【2026-08-06更新】Opus 4.1も予定通り8/5にリタイア完了を公式ページで確認、未移行はエラーになる。【2026-09-30更新】Claude Sonnet 4.5（claude-sonnet-4-5-20250929）の廃止を新たに通知、Claude APIでのリタイアは2026年11月30日・移行先はClaude Sonnet 5.5。 2026-11-28更新: Claude Opus 4.5 の廃止通知（2026-11-23、リタイアは2027-01-22）を第15章に追記。 2026-12-03更新: Sonnet 4.5 のリタイアと Opus 4.8 の fast mode 削除が 2026-11-30 に実施されたことを第16章に追記。"
 draft: false
 ---
 
@@ -28,7 +28,7 @@ draft: false
 > - **対象モデルID**: `claude-sonnet-4-5-20250929`
 > - **リタイア予定日**: **2026年11月30日**（Claude API）
 > - **公式推奨の移行先**: **Claude Sonnet 5.5**（`claude-sonnet-5-5`）。Sonnet 5.5はAnthropic APIの既定Sonnetモデルで、価格はSonnet 4.5と同額帯（$2/$10 per MTok）のまま出力速度が向上しています。詳細は[Claude Sonnet 5 完全ガイド](/mdTechKnowledge/blog/claude-sonnet-5-guide/)の後継節、および[公式移行ガイド](https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide#migrating-from-sonnet-45)を参照
-> - **本記事執筆時点では「廃止通知」段階**で、まだリタイア（エラー化）していません。11/30までに移行を完了させる必要があります
+> - **【2026-12-03更新】2026-11-30 に実施されました**（Claude API）。**`claude-sonnet-4-5-20250929` と日付なしの `claude-sonnet-4-5` は、Claude API でエラーを返す状態です**。9月30日の通知時点では「廃止通知」段階でしたが、現在は第16章のとおり**リタイア済み**です
 >
 > 出典: [Anthropic Platform リリースノート（2026-09-30）](https://platform.claude.com/docs/en/release-notes/overview)
 
@@ -657,6 +657,37 @@ Opus 4.8 では **手動の extended thinking（`budget_tokens` 指定）が非�
 
 ---
 
+## 16. 【2026-12-03追記】2026-11-30 に実施 — Sonnet 4.5 がリタイア、Opus 4.8 の fast mode を削除
+
+§14 と冒頭の注意書きで予告していた 2 件が、**2026-11-30（PT）に実施されました**（Claude Platform リリースノートの 2026-11-30 の項目、および Model deprecations ページで確認）。
+
+| 項目 | 実施内容 | 対応 |
+|---|---|---|
+| **Claude Sonnet 4.5**（`claude-sonnet-4-5-20250929`、日付なしの `claude-sonnet-4-5` を含む） | **Claude API でリタイア**。公式は「このモデルへの Claude API のすべてのリクエストはエラーを返す」と説明 | **`claude-sonnet-5-5`** へ移行（公式の移行ガイド「Migrating from Claude Sonnet 4.5 or earlier」）。Model deprecations の状態表も **Retired** に変わった |
+| **Claude Opus 4.8 の fast mode** | `claude-opus-4-8` に `speed: "fast"` を付けたリクエストは**エラー**になった。Opus 4.8 自体は引き続き使える（状態表は Active） | Opus 4.8 を使い続けるなら**リクエストから `speed` を外す**。fast mode を続けるなら **`claude-opus-5-5` に移行して `speed: "fast"` を維持** |
+
+- **Claude Managed Agents を使っている場合**: `speed: "fast"` を指定した Opus 4.8 のエージェントは、それぞれ更新が必要です（更新すると新しいエージェントのバージョンができる、と公式は説明しています）。fast mode のリクエストが Opus 4.8 にフォールバックする構成なら、そのモデルのフォールバックの項目も確認します。
+- **日付が適用される範囲**: Sonnet 4.5 のリタイアは、Anthropic が運用するプラットフォーム（Claude API など）に当てはまります。Model deprecations ページの注記では、**Amazon Bedrock（`bedrock-runtime`）では Sonnet 4.5 は引き続き「Deprecated」のモデルとして使える**とされています。Bedrock・Google Cloud の Google managed は独自の日程なので、自分の経路の状態を確認してください。
+- **リタイア後の挙動**: Claude API の Messages API は **404 `not_found_error`** を返します（§15 の説明と同じ）。
+
+### 直近の廃止予定（2026-12-03 時点、公式ステータステーブルより）
+
+| API モデル名 | 状態 | 廃止通知日 | リタイア（予定）日 |
+|:---|:---|:---|:---|
+| `claude-sonnet-4-5-20250929` | **Retired** | 2026-09-30 | **2026-11-30（実施済み）** |
+| `claude-opus-4-8` の fast mode | **削除済み** | 2026-10-30 | **2026-11-30（実施済み）** |
+| `claude-opus-4-5-20251101` | Deprecated | 2026-11-23 | **2027-01-22**（移行先 `claude-opus-5-5`） |
+| `claude-haiku-4-5-20251001` | Active | — | 2026-10-15 より前にはならない（暫定。廃止通知はテーブル上まだない） |
+| `claude-opus-4-6` | Active | — | 2027-02-05 より前にはならない（暫定） |
+| `claude-sonnet-4-6` | Active | — | 2027-02-17 より前にはならない（暫定） |
+
+> 直近で期限が決まっているのは **Opus 4.5 の 2027-01-22** だけです。表の「Active」の行の日付は、**この日より前には廃止しない**という暫定の下限で、廃止の予告ではありません。
+
+出典: [Claude Platform リリースノート（2026-11-30）](https://platform.claude.com/docs/en/release-notes/overview) ／ [Model deprecations（Claude Platform ドキュメント）](https://platform.claude.com/docs/en/about-claude/model-deprecations)（2026-12-03 確認）
+
+---
+
+
 ## まとめ
 
 - **2026-04-30**: `context-1m-2025-08-07` ベータヘッダーが廃止 → **ヘッダー削除＋Sonnet 4.6（900k標準）への移行**
@@ -670,6 +701,7 @@ Opus 4.8 では **手動の extended thinking（`budget_tokens` 指定）が非�
 - **Opus 4.7 fast mode は 2026-07-24 削除**: `speed:"fast"` を使う場合は **Opus 4.8 へ移行**（モデルID差し替えのみ・fast 料金も安い）。削除後 4.7 はエラー化（§11）
 - **API version `2026-10-21` は 2026-10-21 に公開**: `temperature`/`top_p`/`top_k` が 400、SDK は Bearer 認証・Apache 2.0 へ（§13）
 - **Opus 4.8 fast mode は 2026-10-30 に非推奨化、2026-11-30 削除**: `speed:"fast"` は削除後エラー。**Opus 5.5 へ移行**（§14）
+- **2026-11-30 に Sonnet 4.5 がリタイア、Opus 4.8 の fast mode が削除された**: 旧 ID・`speed: "fast"` は Claude API でエラー。Sonnet 5.5 / Opus 5.5 へ移行（§16）。次の期限は Opus 4.5 の 2027-01-22
 
 廃止スケジュールは「ただの作業」ではなく、**モデル選定全体を見直す好機**でもあります。Sonnet/Opusを単純に1段上のバージョンへ置き換えるだけでなく、Haiku 4.5への部分シフトや`effort`レベル設計を再検討することで、コスト・品質・速度のバランスをより最適化できます。
 
