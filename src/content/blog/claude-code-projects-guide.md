@@ -1,21 +1,22 @@
 ---
 title: "Claude Code Projects（ベータ）完全ガイド — 1つの会話で並列クラウドスレッドを束ねる仕組み・共有コンテキスト・使用量・使い分け"
 date: 2026-10-31
+updatedDate: 2026-12-03
 category: "Claude技術解説"
 tags: ["Claude Code", "Projects", "クラウドセッション", "並列スレッド", "プロジェクトメモリ", "Remote Control", "パブリックベータ", "Routines", "Claude技術解説"]
-excerpt: "Claude Code の Projects（パブリックベータ）を、公式ドキュメントに基づいて整理する。Projects は『関連する作業が次々に降ってくる』仕事を、1つの会話（コーディネーター）に投げ込むと、Claude が作業ごとにスレッド（多くはクラウドセッション）を起こして並列に進める仕組み。対象（Pro/Max/Ultra、Team・Enterprise は未提供、段階展開とウェイトリスト）、利用面（claude.ai/code・デスクトップ・モバイル。CLI・VS Code・JetBrains・Bedrock 等は不可）、会話・スレッド・Overview の構成、プロジェクト指示（最大16,000文字）とプロジェクトメモリ、リポジトリから拾われるもの・拾われないもの、自分の PC でスレッドを動かす方法、ファイル上限、使用量（別料金なし・1日500スレッド上限・キャッシュ1時間）、制限事項、クラウドセッション／Agent View／Routines／Claude Tag との使い分けまで扱う。"
+excerpt: "Claude Code の Projects（パブリックベータ）を、公式ドキュメントに基づいて整理する。Projects は『関連する作業が次々に降ってくる』仕事を、1つの会話（コーディネーター）に投げ込むと、Claude が作業ごとにスレッド（多くはクラウドセッション）を起こして並列に進める仕組み。対象（Pro/Max/Ultra に加え、2026-11-30 から Team・Enterprise もベータ。段階展開とウェイトリスト、組織の Owner による有効化）、利用面（claude.ai/code・デスクトップ・モバイル。CLI・VS Code・JetBrains・Bedrock 等は不可）、会話・スレッド・Overview の構成、プロジェクト指示（最大16,000文字）とプロジェクトメモリ、リポジトリから拾われるもの・拾われないもの、自分の PC でスレッドを動かす方法、ファイル上限、使用量（別料金なし・1日500スレッド上限・キャッシュ1時間）、制限事項、クラウドセッション／Agent View／Routines／Claude Tag との使い分けまで扱う。 2026-12-03更新: Team・Enterprise への拡大（Owner の有効化手順・12月9日の Team 既定オン・対象外の組織）を2-1に追記。"
 draft: false
 ---
 
 > ## 要点
 >
 > - **Projects は「増え続ける関連タスクを1つの会話に投げ込む」ための仕組み**です。Claude がコーディネーターとして作業ごとに**スレッド**を起こし、各スレッドは通常**クラウドセッション**として並列に動きます。自分でセッションを振り分けたり、同じ前提を毎回書き直したりする手間をなくすのが狙いです（公式の説明）。
-> - **パブリックベータ**で、対象は **Pro / Max / Ultra**。**Team・Enterprise は未提供**です。段階展開で、まずクラウドセッションの利用歴があり、claude.ai チャット／Cowork に既存のプロジェクトがないアカウントから始まりました。サイドバーまたは **More** に **Projects** がなければ未到達で、ウェイトリストがあります。
+> - **パブリックベータ**で、対象は **Pro / Max / Ultra** と、**2026-11-30 から Team・Enterprise**（Owner が組織設定で有効化）です。**Team の組織では 12月9日から、対象なら既定でオンになり始めます**（Owner が **Keep disabled** を選ぶと止められる）。Pro/Max/Ultra は段階展開で、まずクラウドセッションの利用歴があり、claude.ai チャット／Cowork に既存のプロジェクトがないアカウントから始まりました。サイドバーまたは **More** に **Projects** がなければ未到達で、Pro/Max/Ultra にはウェイトリストがあります。Team・Enterprise で見えないときは Owner に有効化を頼みます（§2-1）。
 > - **使える場所は claude.ai/code・デスクトップアプリの Code タブ・モバイルアプリ（iOS/Android）**。ターミナルの CLI、VS Code、JetBrains、Amazon Bedrock・Google Cloud の Agent Platform・Microsoft Foundry 経由では使えません。
 > - **別料金はなく、通常のプラン上限を消費します**（単一セッションより速く減る。公式は Pro では特に注意と明記）。**新規スレッドは全プロジェクト合計で1日500件**が強制上限です。
-> - **制限**: プロジェクトは**1ユーザー専有**（共有不可・組織管理機能なし）、スレッドの移動・コピー不可、クラウドのサンドボックス再開に失敗すると**未コミットの変更が失われうる**ため、長いタスクはこまめに commit/push させます。
+> - **制限**: プロジェクトは**1ユーザー専有**（共有不可）、スレッドの移動・コピー不可、クラウドのサンドボックス再開に失敗すると**未コミットの変更が失われうる**ため、長いタスクはこまめに commit/push させます。10/31 版の公式にあった「ベータ中は組織レベルの管理機能がない」という記述は、現在の制限事項の一覧にはなく、Team・Enterprise には Owner 向けの設定があります（§2-1）。
 >
-> ※本稿は 2026年10月31日時点の公式ドキュメント（[Let Claude coordinate ongoing work with Projects](https://code.claude.com/docs/en/claude-projects)）に基づきます。ベータのため仕様は変わりえます。
+> ※本稿は 2026年10月31日時点の公式ドキュメント（[Let Claude coordinate ongoing work with Projects](https://code.claude.com/docs/en/claude-projects)）に基づきます。**Team・Enterprise に関する記述（§2-1 と、本文中で対応する箇所）は 2026年12月3日時点**の公式ドキュメントとリリースノートで確認しました。ベータのため仕様は変わりえます。
 
 ## 1. Projects とは何か
 
@@ -38,7 +39,7 @@ draft: false
 | 項目 | 内容（公式ドキュメント） |
 |---|---|
 | ステータス | パブリックベータ、段階展開 |
-| 対象プラン | Pro / Max / Ultra（Team・Enterprise は未提供） |
+| 対象プラン | **Pro / Max / Ultra**（段階展開）と、**Team / Enterprise**（2026-11-30 にベータ開始。Owner が有効化。§2-1） |
 | 展開の順序 | クラウドセッションを使ったことがあり、claude.ai チャット／Cowork に既存プロジェクトがないアカウントから |
 | 見つけ方 | claude.ai/code または デスクトップの Code タブで、左サイドバーの **Projects**、なければ **More** の中。ブラウザでは `claude.ai/code/projects/browse` にも直接入れる |
 | 未到達の場合 | ウェイトリストに参加。それまでは「Run agents in parallel」（並列エージェントの比較ページ）の選択肢を使う |
@@ -46,6 +47,43 @@ draft: false
 | 使えない面 | ターミナル CLI、VS Code 拡張、JetBrains プラグイン、Amazon Bedrock、Google Cloud の Agent Platform、Microsoft Foundry |
 
 なお、claude.ai チャット／Cowork の**従来の「Projects」**（会話と参照ファイルをまとめる機能。スレッドもコーディネーターもない）は別物で、新しい体験が届くまで今までどおり動きます。「New project」の代わりに **Get started** と表示される場合は、既存の claude.ai プロジェクトを先にアップグレードかアーカイブするよう案内されます。
+
+### 2-1. 【2026-12-03追記】Team・Enterprise での提供と Owner の設定
+
+2026-11-30 のリリースノート（Claude アプリ）は、「新しい版のプロジェクト（new version of projects）が Team・Enterprise プランでベータになった」と案内しています。以下は、このリリースノートと Claude Code の公式ドキュメントで確認した内容です。
+
+| 項目 | 内容 |
+|---|---|
+| ベータ開始 | **2026-11-30**（Team・Enterprise）。**Owner が組織設定で有効化**すると使える |
+| **Team の既定オン** | リリースノートによると、**対象の Team 組織では 12月9日から既定でオンになり始める**（Owner が「Keep disabled」を選んだ場合を除く）。Enterprise の対象かどうかは、リリースノートに記載がない |
+| オンにしたくない場合 | Project coordinator の切り替えの下に「Projects will be turned on for your team」という案内が出ていれば、その下の **Keep disabled** を選ぶ（公式ドキュメント） |
+| 見えないとき | Owner に有効化を頼む。「Project coordinator is off for your organization」や「Projects aren't available to you right now」と出る場合も同じ |
+
+**Owner が有効化する手順（公式ドキュメント）**: 次の 3 つを**この順に**オンにします。
+
+1. **Cloud sessions**（Organization settings > Claude Code）
+2. **Chat and Cowork unified**（Organization settings > Capabilities）
+3. **Project coordinator**（Organization settings > Projects）。ベータ表示つきの設定
+
+オンにしたら、`claude.ai/code/projects/browse` を開き、**New project** ボタンがあるかで確認します。課金とデータのエクスポートについては、公式のヘルプ記事「Turn on the new version of projects for your Team or Enterprise organization」を参照します。
+
+**使えない組織・席の条件（公式ドキュメント）**
+
+- 次のいずれかに当てはまる組織では**使えません**: **HIPAA を有効**にしている、**Zero Data Retention**、**顧客管理の暗号鍵（CMEK）**、**一部のカスタムデータ保持**設定（その場合は Project coordinator をオンにすると「Projects isn't available for organizations with a custom data retention period」と出る）
+- Enterprise では、席の種別が **Lite 以外**（Standard や Chat など）である必要がある。**Standard・Chat の席**は Claude Code を含まないため Code タブは使えず、**claude.ai のサイドバーの Projects** から使う
+- Enterprise の**カスタムロール**では、次の 6 つの権限が必要: Chat の **Chat**・**Code execution and file creation**・**Chat and Cowork unified**・**Projects**、Claude Code の **Claude Code**・**Claude Code cloud sessions**。足りないと Project coordinator の横に「On for some roles」と出て、**Edit role access** から追加できる。ロールが「All generally available」の場合も、ベータなので **Projects** の権限を別に入れる必要がある
+
+**従来のプロジェクトと、オフにしたとき（公式ドキュメント）**
+
+- Projects をオンにしても、メンバーは **従来のプロジェクト（claude.ai チャット／Cowork のもの）を持ち続ける**。自分が作った従来のプロジェクトは、そのページからアップグレードできる（共有中・アーカイブ済みなどはできない）。アップグレードすると、指示・ファイル・メモリのコピーを持つ新しいプロジェクトができ、**元のプロジェクトはアーカイブ**される（**Restore** で戻せる）。スキップされたものは新しい側の `UPGRADE-NOTES.md` に並ぶ
+- Project coordinator を**オフ**にすると、メンバーはプロジェクトを開く・読む・pause・archive・delete はできるが、**メッセージの送信とスレッドの起動はできない**。**すでに動いているスレッドは止まらない**（止めるにはメンバーが pause するか、PC のスレッドならデスクトップアプリや `claude remote-control` を終了する）。プロジェクトのスケジュールタスクは、オフの間は実行をスキップする
+
+**管理者向けの API（Claude Platform リリースノート、2026-11-30）**: **Enterprise Analytics API** に、新しいプロジェクトの日次の使用量を返すベータのエンドポイント `GET /v1/organizations/analytics/projects` が加わりました（従来のプロジェクトの使用量のエンドポイントは「従来のプロジェクトだけ」を返す）。**Compliance API** も新しいプロジェクトに対応し（Enterprise のベータ）、リモートセッションの一覧に `project_ids[]` フィルタが加わりました。
+
+> 注意: 本稿は、Pro/Max/Ultra についての 10/31 時点の整理（段階展開・ウェイトリスト）を残しています。Pro/Max/Ultra の現在の展開状況は、公式ドキュメントでは引き続き「段階展開、見えなければウェイトリスト」とされています。
+
+出典: [Claude アプリのリリースノート（2026-11-30）](https://support.claude.com/en/articles/12138966-release-notes) ／ [Let Claude coordinate ongoing work with Projects（Claude Code ドキュメント）](https://code.claude.com/docs/en/projects) ／ [Turn on the new version of projects for your Team or Enterprise organization（ヘルプ）](https://support.claude.com/en/articles/18672918) ／ [Claude Platform リリースノート（2026-11-30）](https://platform.claude.com/docs/en/release-notes/overview)
+
 
 ## 3. どんな仕事に向くか
 
@@ -96,7 +134,7 @@ Overview の他のタブは **Library**（追加したファイルとスレッ�
 
 ### 5-1. 事前確認
 
-- **プラン**: Pro/Max/Ultra で、サイドバー（または More）に **Projects** があり、**New project** または **Get started** が出る
+- **プラン**: Pro/Max/Ultra、または Owner が有効化済みの Team・Enterprise で、サイドバー（または More）に **Projects** があり、**New project** または **Get started** が出る
 - **GitHub（コードを扱う場合）**: github.com 上のコードであること（GitHub Enterprise Server・GitLab・Bitbucket は対象外）、連携した GitHub アカウントに push 権限があること、**Claude GitHub App** がそのリポジトリに入っていること。`/web-setup` で渡したトークンは他のクラウドセッションには使えても、プロジェクトのクラウドスレッドには足りず、Claude GitHub App が必要
 - **ネットワーク・シークレット・ツール**: プロジェクトの**クラウド環境**で決まる。既定環境は一般的なパッケージレジストリには届く。MCP サーバーが必要なら claude.ai のコネクタで接続済みか確認
 
@@ -239,7 +277,7 @@ PC 側のスレッドは、クラウドスレッドと次の点で異なりま�
 | モデル提供元 | クラウドスレッド・PC のスレッドとも Anthropic がモデル提供元 |
 | 自分の PC のセッション | 自分で始めた PC のセッションをプロジェクトに**追加することはできない**（作業内容を取り込むことはできる）。PC に届くのは Remote Control 経由のスレッドとして |
 | サンドボックスの再開 | クラウドスレッドのサンドボックスはターン間で一時停止し、続行時に再開する。**再開に失敗すると新しい clone から続ける**ため、**未コミットの変更が失われうる**。長いタスクでは、作業中の変更を commit/push するよう頼む |
-| 共有・組織管理 | プロジェクトは**1ユーザー専有**。プロジェクトやスレッドを他のユーザーと共有できず、スレッドの記録には他のクラウドセッションにある共有オプションもない。**ベータ中は組織レベルの管理機能もない** |
+| 共有・組織管理 | プロジェクトは**1ユーザー専有**。プロジェクトやスレッドを他のユーザーと共有できず、スレッドの記録には他のクラウドセッションにある共有オプションもない。**Team・Enterprise の Owner は、組織設定の Projects で Project coordinator のオン・オフができる**（§2-1）。10/31 版にあった「ベータ中は組織レベルの管理機能もない」の記述は、現在の制限事項の一覧にはない |
 | スレッドの移動 | スレッドは起こしたプロジェクトに属し、他のプロジェクトへの移動・コピーも、独立への切り出しもできない。**Continue in project** は逆方向（セッション→プロジェクト）のみ。2つのプロジェクトの統合もできない |
 
 トラブルシューティングで公式が挙げる主なものは、スレッドが止まって見える（Claude は各ステップを投稿しないため、動いていることが多い。記録を開いて確認）、スレッドが推測で進めた・止まった（共通の原因はプロジェクト設定の不足が多い。会話に「全スレッドについて、頼んだこと・仮定したこと・届かなかったもの・待っているものを列挙して」と頼む）、「Claude hasn't responded」（**Restart Claude**）、リポジトリへのアクセスエラー（Claude GitHub App の導入・連携の不備）、使用量上限、`Claude is out of date on your device`（PC 側の Claude Code が v2.1.280 より古い）などです。
@@ -279,7 +317,7 @@ PC 側のスレッドは、クラウドスレッドと次の点で異なりま�
 
 ## 12. 導入前チェックリスト
 
-- [ ] プランは Pro/Max/Ultra か。サイドバーまたは More に Projects があるか（なければウェイトリスト）
+- [ ] プランは Pro/Max/Ultra、または Team・Enterprise か。サイドバーまたは More に Projects があるか（なければ、Pro/Max/Ultra はウェイトリスト、Team・Enterprise は Owner に有効化を依頼。§2-1）
 - [ ] コードは github.com 上か。Claude GitHub App を入れられるか（組織なら**オーナーの承認**、SSO 組織は認可）
 - [ ] 作業は「1セッションより長く続き、タスクが増え続ける」ものか（単発・定期のみ・全タスクがローカル必須なら別手段）
 - [ ] リポジトリ側の規則は**ルートの `CLAUDE.md`／`.claude/rules/`** にあるか（skills・`.mcp.json`・hooks・権限ルールは読まれない）
@@ -288,12 +326,12 @@ PC 側のスレッドは、クラウドスレッドと次の点で異なりま�
 - [ ] 最初は**小さな作業1つ**で挙動を確認し、「提案してから起動」「同時数」の希望を伝えたか
 - [ ] 長いタスクで**こまめな commit/push** を指示に入れたか（サンドボックス再開失敗に備える）
 - [ ] PR を監視中のスレッドが**アイドル中も消費する**ことを理解したか。不要なら PR 監視の停止を頼む
-- [ ] 共有や組織管理が必要でないか（**1ユーザー専有**・管理機能なし）
+- [ ] 共有が必要でないか（**1ユーザー専有**）。組織で使うなら、Owner が有効化・無効化・カスタムロールの権限を決めているか（§2-1）
 - [ ] 1日500スレッドの上限と、プランの5時間／週間の上限に当たったときの待機動作を理解したか
 
 ## 13. まとめ
 
-Claude Code Projects は、**「増え続ける関連タスクの振り分け・前提の共有・進捗確認」を Claude に任せ、各作業を独立したクラウドスレッドで並列に進める**ための、Pro/Max/Ultra 向けのパブリックベータ機能です。強みは、**一度書いた指示とメモリが全スレッドに届く**こと、**ラップトップを閉じても続く**こと、Overview で**自分を待つスレッドだけを見に行ける**ことです。一方で、**1ユーザー専有**、**CLI や IDE からは使えない**、**リポジトリ側の skills・hooks・権限ルールが読まれない**、**プラン上限を速く消費する**といった制約があるため、単発作業・定期実行のみ・全タスクがローカル必須の仕事には他の手段のほうが合います。
+Claude Code Projects は、**「増え続ける関連タスクの振り分け・前提の共有・進捗確認」を Claude に任せ、各作業を独立したクラウドスレッドで並列に進める**ための、Pro/Max/Ultra と、2026-11-30 からは Team・Enterprise 向けのパブリックベータ機能です。強みは、**一度書いた指示とメモリが全スレッドに届く**こと、**ラップトップを閉じても続く**こと、Overview で**自分を待つスレッドだけを見に行ける**ことです。一方で、**1ユーザー専有**、**CLI や IDE からは使えない**、**リポジトリ側の skills・hooks・権限ルールが読まれない**、**プラン上限を速く消費する**といった制約があるため、単発作業・定期実行のみ・全タスクがローカル必須の仕事には他の手段のほうが合います。
 
 出典:
 
