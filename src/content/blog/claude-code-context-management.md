@@ -1,10 +1,10 @@
 ---
 title: "Claude Codeのコンテキスト管理入門 — /compact・/clear・メモリ・セッション復元の使い分け"
 date: 2026-04-29
-updatedDate: 2026-10-24
+updatedDate: 2026-12-13
 category: "Claude技術解説"
 tags: ["Claude Code", "コンテキスト", "/compact", "/clear", "メモリ", "セッション", "初心者向け"]
-excerpt: "Claude Codeのコンテキストとは何か、ターミナル間やClaude.aiとの共有可否、/compactのトークン消費、端末再起動後のセッション復元、/clearとの違い、長期保存メモリの活用までを初心者向けに整理。日常運用で迷いやすい使い分けを表で比較。"
+excerpt: "Claude Codeのコンテキストとは何か、ターミナル間やClaude.aiとの共有可否、/compactのトークン消費、端末再起動後のセッション復元、/clearとの違い、長期保存メモリの活用までを初心者向けに整理。日常運用で迷いやすい使い分けを表で比較。 2026-12-13更新: v2.1.334 の auto-compact window（約400K付近の自動設定・/autocompact・/config の行）を8.6に追記。"
 draft: false
 ---
 
@@ -94,6 +94,8 @@ draft: false
 ### 自動 /compact
 
 コンテキストが上限の80%程度に近づくと、Claude Codeが**自動的に /compact を起動**します。手動で早めに実行する場合と異なり、タイミングは選べないため、計画的に進めたい場合は手動実行が推奨されます。
+
+> **【2026-12-13追記】** 自動 `/compact` が働くしきい値は、v2.1.334 以降、モデルごとの **auto-compact window** で決まります。現行の 1M モデルの大半では約 400K 付近が自動設定になります（段階展開）。詳細は 8.6 を参照してください。
 
 ---
 
@@ -289,6 +291,39 @@ Read(file_path="huge.md", offset=100, limit=50)
 これらは API レベルの機能ですが、「**キャッシュをいかに壊さずに文脈・命令を更新するか**」という本記事のテーマと同じ問題意識に立つものです。長い会話で命令を切り替えたい場合、従来は先頭 system の書き換えでキャッシュ全損していたところを、この2機能で**診断（なぜ壊れたか）と回避（壊さず変える）**の両面から対処できます。
 
 ---
+
+## 8.6. 【2026-12-13追記】auto-compact window（v2.1.334〜v2.1.346）
+
+自動 `/compact` が働く目安は、v2.1.334（2026-12-01 PT）以降、**モデルごとの auto-compact window** で決まります。Claude Code の CHANGELOG の記述を整理します。
+
+**何が変わったか**
+
+- **自動設定が約 400K 付近に**（v2.1.334）: auto-compact のモデル別の**自動設定**が、現行の **1M コンテキストのモデルの大半**で**約 400K 付近**になります。`-p` と SDK の実行も対象です。**段階展開**で、サードパーティープロバイダーを使っているときと、テレメトリーをオフにしているときは、すでに有効と書かれています
+- **見える・変えられる**: `/config` に **Auto-compact window** の行が加わり、`/autocompact` が決めるサイズを確認・変更できます（v2.1.334）。`/autocompact` は、モデルごとに設定を保存します
+- **ステータスラインの割合**（v2.1.336）: `used_percentage` と `remaining_percentage` は、`/context` と同じく auto-compact window を基準に数えます。**フルのコンテキスト全体で計算したいときは `total_input_tokens / context_window_size`** を使います
+- **クラウドセッション**（v2.1.345）: Claude Code on the web では、`/autocompact` で設定したサイズが、同じモデルのその後のクラウドセッションの大半に引き継がれます（ターミナルや VS Code で使うには v2.1.340 以降が必要と書かれています）
+
+**サイズを自分で決める方法（CHANGELOG に出てくるもの）**
+
+- `/autocompact`（スライダーで値を選ぶ。`/autocompact 200k` のように値を渡す例もある）
+- `settings.json` の `autoCompactWindow`（プロジェクトの `.claude/settings.json` でも可）
+- 環境変数 `CLAUDE_CODE_AUTO_COMPACT_WINDOW`。`k` と `M` の接尾辞が使えます（`200k` が 100K 窓になる不具合は修正済み）
+- サブエージェントは、フロントマターと `--agents` の定義に `autoCompactWindow` を持てます。親の窓より小さくするためのもので、大きくはできません
+
+**関連する改善と修正（v2.1.334〜v2.1.346）**
+
+- 応答が文章を書く前に出力トークン上限に達したあとの、**不要な compact と誤った「Prompt is too long」**を修正（v2.1.334）
+- `/compact` と自動 compact が、モデルの下書きメモを要約の前に残すことがある問題を修正（v2.1.334）。**v2.1.341** では、`/compact`・自動 compact・`/rewind` が下書きなしで要約を直接書くようになり、速くなりました
+- 「**Autocompact is thrashing**」のエラーが、CLAUDE.md などの指示ファイルがコンテキストの最大の部分を占めるとき、そのファイル名を示すようになりました（v2.1.335）。大きな `CLAUDE.md` を変更したあとの「Prompt is too long」の失敗は、v2.1.346 で修正されています
+- 大きな画像が多い会話で compact が失敗する問題と、大きなファイルを多数読むターンが「Autocompact is thrashing」で終わる問題を修正（v2.1.341）
+- 自動 compact をあきらめたときに、その旨の表示が出ます（v2.1.336）
+
+> 本節は CHANGELOG の記述をもとにした整理です。「約 400K 付近」は、モデル・プロバイダー・段階展開の状況によって違うため、自分の環境の実際の値は `/config` の Auto-compact window の行で確認してください。
+
+出典: [Claude Code CHANGELOG（v2.1.334〜v2.1.346）](https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md)
+
+---
+
 
 ## 9. まとめ
 
