@@ -1,10 +1,10 @@
 ---
 title: "Claude Managed Agents 簡易ガイド — アーキテクチャ・比較・ユースケース"
 date: 2026-04-08
-updatedDate: 2026-11-19
+updatedDate: 2026-12-13
 category: "Claude技術解説"
 tags: ["Claude", "Managed Agents", "Agent SDK", "Claude Code", "API", "マルチエージェント", "Memory", "Enterprise", "Self-hosted sandboxes", "MCP tunnels", "Cloudflare", "Modal", "Vercel", "Daytona", "Cloudflare Environments", "Webhooks", "microVM", "V8 Isolate", "Scheduled deployments", "Vault環境変数"]
-excerpt: "Claude Managed Agentsの3層アーキテクチャ（Session/Harness/Sandbox）、p50 TTFT 60%削減のパフォーマンス改善、Memory機能、Dreaming・Outcomes・Multi-agent orchestration、エンタープライズ向けRBAC・OpenTelemetry、2026年5月19日発表のSelf-hosted sandboxes（Cloudflare/Daytona/Modal/Vercel対応、Public Beta）とMCP tunnels（Research Preview、プライベートネットワーク内MCPサーバーへの outbound-only E2E接続）、料金体系（$0.08/session-hour）、Cloudflare Environments（brain/hands 分離・Linux microVM と V8 Isolate を選択可能・ブラウザ/メール/アウトバウンドプロキシ/Cloudflare Mesh・Workers VPC）に加え、2026年8月1日のDreaming Opus 5対応、8月7日のセッション予算（budget_reached）・マルチエージェントrosterへのアドバイザー追加・推論ジオ制御（inference_geo）・GitHubリポジトリからのスキル自動ロード、8月19日のweb検索/取得ドメイン制限・self-hosted sandboxへのmemory store接続・Console session viewer再設計、8月26日のAdmin APIが全主要SDKで`client.beta.organization`として利用可能になった件、2026年9月のCompliance APIによるCowork/Claude Codeローカルセッショントランスクリプト対応（関連情報）、2026年9月10日追加の権限ポリシー`auto`オプション（サーバー側での自動評価・`evaluation`/`evaluated_permission`フィールド）、セッション予算`max_list_cost`の詳細仕様（公開リスト価格ベースの課金・リクエスト間判定によるオーバーシュート・budget_reached時の挙動）、2026年10月7日のlimitedネットワークにおけるallowed_hostsのweb_search/web_fetchへの適用・web_fetchの「既出URLのみ取得」制限までを1ページに整理。 2026-11-19更新: 2026-11-12 開始の Self-hosted Claude Managed Agents（サービス全体を自社インフラで動かす・要問い合わせ）を追記。"
+excerpt: "Claude Managed Agentsの3層アーキテクチャ（Session/Harness/Sandbox）、p50 TTFT 60%削減のパフォーマンス改善、Memory機能、Dreaming・Outcomes・Multi-agent orchestration、エンタープライズ向けRBAC・OpenTelemetry、2026年5月19日発表のSelf-hosted sandboxes（Cloudflare/Daytona/Modal/Vercel対応、Public Beta）とMCP tunnels（Research Preview、プライベートネットワーク内MCPサーバーへの outbound-only E2E接続）、料金体系（$0.08/session-hour）、Cloudflare Environments（brain/hands 分離・Linux microVM と V8 Isolate を選択可能・ブラウザ/メール/アウトバウンドプロキシ/Cloudflare Mesh・Workers VPC）に加え、2026年8月1日のDreaming Opus 5対応、8月7日のセッション予算（budget_reached）・マルチエージェントrosterへのアドバイザー追加・推論ジオ制御（inference_geo）・GitHubリポジトリからのスキル自動ロード、8月19日のweb検索/取得ドメイン制限・self-hosted sandboxへのmemory store接続・Console session viewer再設計、8月26日のAdmin APIが全主要SDKで`client.beta.organization`として利用可能になった件、2026年9月のCompliance APIによるCowork/Claude Codeローカルセッショントランスクリプト対応（関連情報）、2026年9月10日追加の権限ポリシー`auto`オプション（サーバー側での自動評価・`evaluation`/`evaluated_permission`フィールド）、セッション予算`max_list_cost`の詳細仕様（公開リスト価格ベースの課金・リクエスト間判定によるオーバーシュート・budget_reached時の挙動）、2026年10月7日のlimitedネットワークにおけるallowed_hostsのweb_search/web_fetchへの適用・web_fetchの「既出URLのみ取得」制限までを1ページに整理。 2026-11-19更新: 2026-11-12 開始の Self-hosted Claude Managed Agents（サービス全体を自社インフラで動かす・要問い合わせ）を追記。 2026-12-13更新: Amazon Bedrock 版（2026-12-01）、async tools・custom tools の権限ポリシー・workload authorization grants（12月8〜9日）、Terraform provider（12月3日）を追記。"
 draft: false
 ---
 
@@ -687,6 +687,55 @@ Claude Code の Dynamic Workflows とは別の仕組みです。違いと上限�
 出典: [Claude Platform リリースノート（2026-11-12）](https://platform.claude.com/docs/en/release-notes/overview)
 
 ---
+
+## 【2026-12-13追記】Amazon Bedrock 版・async tools・権限ポリシー・workload authorization grants（2026-12-01〜12-09）
+
+**Claude Platform リリースノート**、Managed Agents のドキュメント、Anthropic のブログ（2026-12-02）で確認した、12月分の更新です。
+
+### Claude Managed Agents on Amazon Bedrock（2026-12-01）
+
+| 項目 | 内容 |
+|---|---|
+| 状態 | リリースノートとドキュメントは**「ベータ」**。Anthropic のブログ（12/2）は**「パブリックプレビュー」**と書いています。表記が違うため、**公式ドキュメントの「beta」**に合わせておきます |
+| 運営と課金 | **AWS が運営し、利用料も AWS が請求**します。アクセス制御は **AWS IAM** です |
+| データ | ブログによると、プロンプト・出力・エージェントのメモリ・セッション履歴は **AWS の中**に残り、エージェントがコードを実行するツールと環境は**自分の AWS アカウント**に置かれます。保存時の暗号化、IAM ポリシー、CloudTrail が含まれます |
+| 実行環境 | エージェントの組み込みツールが **Amazon Bedrock AgentCore Runtime** で動くときは、**セッションごとに 1 つのコンテナー**。S3 バケットのファイルをマウントでき、MCP ツールや社内システムへは **AgentCore Gateway**（資格情報を保持し、定義した IAM ロールを適用）経由。**Amazon EventBridge** でスケジュール実行もできます |
+| 呼び出し | リクエストは `https://bedrock.{region}.amazonaws.com/anthropic` に送り、**AWS の資格情報で署名**します。SDK は `AnthropicBedrock` クライアントで、**`bedrock-mantle` の Claude in Amazon Bedrock とは別のクライアント**です。環境変数 `AWS_REGION` を対応リージョンにし、`AWS_BEARER_TOKEN_BEDROCK` は未設定にします。CLI（`ant`）は `ANTHROPIC_BEDROCK_REGION` と `beta:bedrock:*` コマンドを使います |
+| 使えるリソース | SDK が対応するのは **agents・sessions・memory stores** の 3 つ。Anthropic が運営するサービスと使えるものが違います。`agents` の作成には **`execution_identity`** が必須で、値は AWS のドキュメントを参照します |
+| 権限ポリシーの既定 | 組み込みツールセットと MCP ツールセットのどちらも、ポリシーを指定しないと**`auto`**（使えない環境では `always_ask`）になります |
+
+> 対応リージョンの一覧、**HIPAA BAA などコンプライアンスの対応範囲**、料金の詳細は、AWS のドキュメントと公式のリージョン一覧で確認してください。今回の確認では、公式ページで裏付けられなかったため、リージョン数や追加費用の有無は書いていません。
+
+### async tools（2026-12-09）
+
+- **Managed Agents（public beta）**: エージェントが、ツール呼び出しの実行中も、作業を続けたり、メッセージに答えたりできます。セッション作成時に **`async_tools` を `{"type": "enabled"}`** にします。クライアントがツール呼び出しに答える方法が変わるため、公式の「Async tools in Claude Managed Agents」を先に読む必要があります
+- **Messages API でも**同日に公開されました（詳細は [Messages API 新機能まとめ](/mdTechKnowledge/blog/anthropic-messages-api-new-features-2026/) の第34章）。Anthropic がツールループを回す Managed Agents では、アプリ側でループを書く必要が小さくなります
+
+### custom tools の権限ポリシー（2026-12-09）
+
+- Managed Agents の custom tools に**権限ポリシー**が加わりました。**`auto`**（サーバーが各呼び出しを確認）か **`always_ask`**（自分で毎回承認）を選べます。アプリ側では、許可された呼び出しだけを実行します
+- API のレスポンスでは、ポリシーのない custom tools に **`always_allow`** が表示されます。**`ant apply` の前に `ant` を更新**してください（公式の注意）。Anthropic の changelog は、**custom tools に `auto` を含む任意のポリシーを使える（ベータ）**と説明しています
+
+### agent identity: workload authorization grants（2026-12-08・12-09）
+
+- **Claude API 上の Managed Agents（2026-12-08、ベータ）**: エージェントが、**自分自身として OAuth 保護の MCP サーバーを呼べます**。保存しておく秘密は要りません。使うにはアクセスの申込みが必要です
+- **self-hosted Managed Agents（2026-12-09、ベータ）**: サーバーが、自前のトークンを渡す代わりに、**エージェントごとの OAuth アクセストークン**を取得できます。これで、認可サーバーが保護する MCP サーバーを呼べます
+- **self-hosted のエージェントを一時停止**できるようになりました（2026-12-09）。1 回のリクエストで、実行中のセッションを中断し、再開するまで新しい作業を断ります。停止中も続けられる作業があります
+
+### Terraform provider（ベータ、2026-12-03）
+
+- Claude Platform のリソースをコードで管理する Terraform provider が、ベータで公開されました。Terraform Registry の **`anthropics/anthropic`** から入れます
+- 組織のリソース（workspaces・service accounts・Workload Identity Federation の issuers・federation rules）と、**Managed Agents のリソース（agents・environments・vaults・skills）**を管理できます
+- **Amazon Bedrock 上の Managed Agents** では、**agents・memory stores・memories** を管理できます。Claude Platform on AWS と Google Cloud（Anthropic managed）でも、多くのリソースを管理できます
+
+### 11月30日の注意（Opus 4.8 の fast mode）
+
+`speed: "fast"` を指定した **Opus 4.8 のエージェント**は、更新が必要です（Opus 4.8 を続けるなら `speed` を外した `model` で送る。更新すると新しいエージェントバージョンができます）。詳細は [モデル廃止スケジュール & 移行ガイド](/mdTechKnowledge/blog/anthropic-model-deprecation-migration/) の第16章を参照してください。
+
+出典: [Claude Platform リリースノート（2026-11-30〜12-09）](https://platform.claude.com/docs/en/release-notes/overview) ／ [Claude Managed Agents for Amazon Bedrock（公式ドキュメント）](https://platform.claude.com/docs/en/managed-agents/amazon-bedrock) ／ [Claude Managed Agents for Amazon Bedrock is now available in public preview（Anthropic、2026-12-02）](https://claude.com/blog/claude-managed-agents-for-amazon-bedrock) ／ [Claude changelog（2026-12-01・12-09）](https://claude.com/changelog)
+
+---
+
 
 ## APIアクセスとレート制限
 
