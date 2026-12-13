@@ -1,10 +1,10 @@
 ---
 title: "MCP (Model Context Protocol) アーキテクチャ詳細"
 date: 2026-04-26
-updatedDate: 2026-11-28
+updatedDate: 2026-12-13
 category: "Claude技術解説"
 tags: ["MCP", "Claude Code", "JSON-RPC", "GitHub", "OAuth", "プロトコル", "Claude for Legal", "ステートレス", "SEP-2577", "SEP-2663", "Sampling", "非推奨ポリシー", "MCP Apps", "Extensions", "JSON Schema 2020-12", "W3C Trace Context"]
-excerpt: "MCPの概要・アーキテクチャ・トランスポート・JSON-RPC・OAuth・プロセスモデルに加え、v2.1仕様（Server Cards・メディアサポート・Tasks primitive）、2026年MCPロードマップ（transport scalability/agent communication/governance/enterprise readiness/エンタープライズSSO・監査トレイル・ガバナンス成熟化（貢献者ラダー/委任モデル/憲章）・新コアメンテナー）、MCP Apps（SEP-1865）、**2026-07-28 に正式リリースされたMCP新仕様**（プロトコルステートレス化＝Mcp-Session-Id 廃止、MCP Apps の HTML UI、Tasks Extension 再設計）、MCP Dev Summit NA、Streamable HTTPスケーラビリティ課題、AAIFガバナンス移管後の動向、Claude for Legal で公開された20+ MCPコネクタ、約20万サーバーに影響した重大脆弱性事案、さらに新仕様で制定された SEP-2577 の非推奨ポリシー（Active/Deprecated/Removed の3段階・最低12ヶ月）と Sampling/Roots/Logging の deprecated 化、**2026-08-22 公開の新ロードマップ**（Agentic Messaging・HTTP-native transport 全面化・Agent Identity/DPoP/WIF・ツールプリミティブ改善・SDK DX の5優先領域と SEP 加速レビュー）、**2026-08-24 に GA となった Enterprise-managed authorization for MCP connectors**（Datadog・Notion・Slackが新規対応、公開MCPサーバー950以上）、**Claude Code v2.1.259の`managedMcpServers`マネージド設定・無人ホスト向け`--permission-prompts none`**、2026-09-22 に Claude API の MCP コネクタへ加わった**`mcp-client-2026-09-15`（サーバーが返したツール一覧を`mcp_tool_listing`ブロックとして記録・固定。Inline toolsと併用すると会話途中でMCPツールセットを追加可能）**までの参照リンクを網羅 2026-11-28更新: Claude Code v2.1.332 の MCP サーバーのスキル配信（beta）と、MCP 公式ブログ「2周年」の数値を追記。"
+excerpt: "MCPの概要・アーキテクチャ・トランスポート・JSON-RPC・OAuth・プロセスモデルに加え、v2.1仕様（Server Cards・メディアサポート・Tasks primitive）、2026年MCPロードマップ（transport scalability/agent communication/governance/enterprise readiness/エンタープライズSSO・監査トレイル・ガバナンス成熟化（貢献者ラダー/委任モデル/憲章）・新コアメンテナー）、MCP Apps（SEP-1865）、**2026-07-28 に正式リリースされたMCP新仕様**（プロトコルステートレス化＝Mcp-Session-Id 廃止、MCP Apps の HTML UI、Tasks Extension 再設計）、MCP Dev Summit NA、Streamable HTTPスケーラビリティ課題、AAIFガバナンス移管後の動向、Claude for Legal で公開された20+ MCPコネクタ、約20万サーバーに影響した重大脆弱性事案、さらに新仕様で制定された SEP-2577 の非推奨ポリシー（Active/Deprecated/Removed の3段階・最低12ヶ月）と Sampling/Roots/Logging の deprecated 化、**2026-08-22 公開の新ロードマップ**（Agentic Messaging・HTTP-native transport 全面化・Agent Identity/DPoP/WIF・ツールプリミティブ改善・SDK DX の5優先領域と SEP 加速レビュー）、**2026-08-24 に GA となった Enterprise-managed authorization for MCP connectors**（Datadog・Notion・Slackが新規対応、公開MCPサーバー950以上）、**Claude Code v2.1.259の`managedMcpServers`マネージド設定・無人ホスト向け`--permission-prompts none`**、2026-09-22 に Claude API の MCP コネクタへ加わった**`mcp-client-2026-09-15`（サーバーが返したツール一覧を`mcp_tool_listing`ブロックとして記録・固定。Inline toolsと併用すると会話途中でMCPツールセットを追加可能）**までの参照リンクを網羅 2026-11-28更新: Claude Code v2.1.332 の MCP サーバーのスキル配信（beta）と、MCP 公式ブログ「2周年」の数値を追記。 2026-12-13更新: 次の MCP 仕様リリースの目標が2026年12月から2027年3月30日に変わったこと（公式ロードマップ）を追記。"
 draft: false
 ---
 
@@ -1530,6 +1530,28 @@ MCP 公式ブログ（David Soria Parra 氏・Den Delimarsky 氏、2026-11-24 �
 出典: [Two Years of MCP Builders（MCP 公式ブログ）](https://blog.modelcontextprotocol.io/posts/mcp-turns-two/) ／ [Claude Code CHANGELOG（v2.1.332）](https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md)（いずれも 2026-11-28 確認）
 
 ---
+
+## 【2026-12-13追記】次の仕様リリースは 2027-03-30 目標に（公式ロードマップ）
+
+公式のロードマップのページ（`modelcontextprotocol.io/development/roadmap`、ページ上の最終更新は **2026-11-16**）は、次の仕様リリースについて次のように書いています（2026-12-13 時点で確認）。
+
+- **次の仕様リリースの目標は 2027年3月30日**です。**以前の「2026年12月」の目標を置き換えます**
+- これは、**6 か月サイクルのリリースの最初の回**です。2026年8月に終えた計画に基づきます。コアメンテナーのレビュー期間は、リリースの **2.5 か月前のソフトフリーズ日**で閉じます
+- 次の回の計画は、**2027年9月リリース分が 2027年1月下旬**、**2028年3月リリース分が 2027年7月下旬**に始まります
+- リリース周期の導入前に開かれた SEP（仕様改善提案）の PR は、そのまま有効です。ただし、次の正式レビューの前に、ワーキンググループかコアメンテナーのスポンサーと、SEP レビュー待ち一覧への登録が必要です。承認済みの SEP は承認済みのままで、リリースに入れるにはソフトフリーズまでに Final かつマージ済みである必要があります
+- 公式は、このロードマップを「確約でなく現在の考え」と説明しています。優先事項は変わりうるため、日付を前提にした計画は避けてください
+
+**このロードマップ期間の優先領域（一部）**
+
+1. **エージェント向けのメッセージング基本機能**: Tasks、`subscriptions/listen`、進捗通知を、ライフサイクル・キャンセル・エラーの扱いが揃うように組み合わせる。サーバーからのイベント（push 配信、webhook を含む）を扱う拡張を Tasks & Events WG が進め、Tasks と Triggers などの組み合わせ方の見直し（composition review）も行う。Tasks（SEP-2663）は、拡張から将来コアに入れることを目指す
+2. **HTTP を中心にしたトランスポートの統一と堅牢化**: ローカルのサーバーも含め、Streamable HTTP を単一の方式にする（stdio 上の HTTP）。最新の仕様改訂で一覧結果とリソースの読み取りに加わった `ttlMs` と `cacheScope`（SEP-2549）を、ETag に広げることを検討する
+
+> 本稿の上の節にある、2026-07-28 の仕様、Tasks、Skills over MCP の説明は、そのまま有効です。変わったのは**次の仕様リリースの時期**です。Issue で言及された「Roots・Sampling・Logging の廃止予定」などは、上記のロードマップのページでは確認できなかったため、書いていません。
+
+出典: [MCP Roadmap（公式）](https://modelcontextprotocol.io/development/roadmap)
+
+---
+
 
 ## まとめ
 
