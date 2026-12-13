@@ -1,10 +1,10 @@
 ---
 title: "Anthropic Messages API 新機能まとめ（2026年5〜10月）— Web検索動的フィルタ・キャッシュ診断・会話途中systemメッセージ・Opus5対応・Browser use tool・Fable 5.1/Mythos 5.1・Opus 5.5対応"
 date: 2026-06-20
-updatedDate: 2026-11-28
+updatedDate: 2026-12-13
 category: "Claude技術解説"
 tags: ["Anthropic", "Claude API", "Messages API", "Web Search", "Cache Diagnostics", "Prompt Caching", "Opus 4.8", "Opus 5", "プロンプトキャッシュ", "Compliance API", "EU AI Act", "Browser use tool", "Python SDK", "Fable 5.1", "Mythos 5.1", "Haiku 5.5", "Models API"]
-excerpt: "2026年5〜10月に Anthropic Messages API・管理系 API へ追加された重要な新機能を公式リリースノート一次ソースで整理。Web検索ツールのGAと動的フィルタリング（精度平均+11%・入力トークン-24%、code_execution併用で無料）、プロンプトキャッシュのミス原因を返す Cache Diagnostics（cache_miss_reason 6種）、Opus 4.8 の会話途中 system メッセージ（キャッシュ維持）、拒否種別を返す stop_details、Workload Identity Federation・APIキー有効期限設定、7月の Admin API User Management ベータ・HIPAA セルフサービス設定、Claude Opus 5 対応の thinking disabled 制限（xhigh/maxで400エラー）・Mid-conversation tool changes・fallbacks defaultモード、8月前半の拒否時課金廃止の明確化・Advisor Tool max_tokensパラメータ・Compliance APIのCowork/Claude Code統合カバー・EU AI Act対応ウォーターマーキングに加え、8月19〜20日集中リリースの Computer use tool GA・新登場 Browser use tool・Files/Skills/Admin API GA・Python SDK v1.0（破壊的変更多数）、9月1日の Fable 5.1/Mythos 5.1リリースに伴うtool_choice制限・thinking保持ルール変更・キャッシュ90%値下げ・Per-Message Effort（9月3日Google Cloud対応拡大）、9月14日のOn-demand conversation compaction（任意タイミングでの会話圧縮ベータ）・9月18日のCompliance APIがClaude in Chromeセッションに対応、9月22日のClaude Opus 5.5リリース（thinking無効化不可・tool_choice any/tool廃止等のAPI破壊的変更）・Inline tools beta（会話途中でのツール定義変更）、9月23日のCache Diagnostics GA化、9月24日のRefusal課金の再開（bio/frontier_llm/reasoning_extractionの3カテゴリは出力前の拒否でも課金）・Compliance API Activity Feedが名称・タイトルを返さなくなった破壊的変更・Claude for Microsoft 365セッションのGA化まで、対応モデル・betaヘッダー・コード例つきで横断解説する。 2026-09-29更新: Claude Sonnet 5.5（9/28）のリリースと5つのAPI破壊的変更を第22章に追加。2026-10-03更新: Claude Sonnet 4.5の廃止通知（9/30、リタイアは11/30・移行先Sonnet 5.5）を第23章に追加。2026-10-09更新: Claude Haiku 5.5（10/7、$0.10/$0.50・Haiku 4.5からの破壊的変更）・Sonnet 5.5のキャッシュ読取半額化・Models APIの`line`/`thinking.types.disabled`/`server_tools`フィールドを第24章に追加。 2026-11-19更新: 第32章に Linked billing（11/17 ベータ）と、Compliance API のセキュリティポスチャ（11/05 ベータ）などを追記。 2026-11-28更新: 第33章に Enterprise Frontier Safeguards（beta・11/23）と組織 webhook の external_storage イベント、Opus 4.5 の廃止通知を追加。"
+excerpt: "2026年5〜10月に Anthropic Messages API・管理系 API へ追加された重要な新機能を公式リリースノート一次ソースで整理。Web検索ツールのGAと動的フィルタリング（精度平均+11%・入力トークン-24%、code_execution併用で無料）、プロンプトキャッシュのミス原因を返す Cache Diagnostics（cache_miss_reason 6種）、Opus 4.8 の会話途中 system メッセージ（キャッシュ維持）、拒否種別を返す stop_details、Workload Identity Federation・APIキー有効期限設定、7月の Admin API User Management ベータ・HIPAA セルフサービス設定、Claude Opus 5 対応の thinking disabled 制限（xhigh/maxで400エラー）・Mid-conversation tool changes・fallbacks defaultモード、8月前半の拒否時課金廃止の明確化・Advisor Tool max_tokensパラメータ・Compliance APIのCowork/Claude Code統合カバー・EU AI Act対応ウォーターマーキングに加え、8月19〜20日集中リリースの Computer use tool GA・新登場 Browser use tool・Files/Skills/Admin API GA・Python SDK v1.0（破壊的変更多数）、9月1日の Fable 5.1/Mythos 5.1リリースに伴うtool_choice制限・thinking保持ルール変更・キャッシュ90%値下げ・Per-Message Effort（9月3日Google Cloud対応拡大）、9月14日のOn-demand conversation compaction（任意タイミングでの会話圧縮ベータ）・9月18日のCompliance APIがClaude in Chromeセッションに対応、9月22日のClaude Opus 5.5リリース（thinking無効化不可・tool_choice any/tool廃止等のAPI破壊的変更）・Inline tools beta（会話途中でのツール定義変更）、9月23日のCache Diagnostics GA化、9月24日のRefusal課金の再開（bio/frontier_llm/reasoning_extractionの3カテゴリは出力前の拒否でも課金）・Compliance API Activity Feedが名称・タイトルを返さなくなった破壊的変更・Claude for Microsoft 365セッションのGA化まで、対応モデル・betaヘッダー・コード例つきで横断解説する。 2026-09-29更新: Claude Sonnet 5.5（9/28）のリリースと5つのAPI破壊的変更を第22章に追加。2026-10-03更新: Claude Sonnet 4.5の廃止通知（9/30、リタイアは11/30・移行先Sonnet 5.5）を第23章に追加。2026-10-09更新: Claude Haiku 5.5（10/7、$0.10/$0.50・Haiku 4.5からの破壊的変更）・Sonnet 5.5のキャッシュ読取半額化・Models APIの`line`/`thinking.types.disabled`/`server_tools`フィールドを第24章に追加。 2026-11-19更新: 第32章に Linked billing（11/17 ベータ）と、Compliance API のセキュリティポスチャ（11/05 ベータ）などを追記。 2026-11-28更新: 第33章に Enterprise Frontier Safeguards（beta・11/23）と組織 webhook の external_storage イベント、Opus 4.5 の廃止通知を追加。 2026-12-13更新: 11月30日〜12月11日の更新（Messages API の async tools、Admin API の IP allowlist・project tags・Connectors、Terraform provider など）を第34章に追記。"
 draft: false
 ---
 
@@ -970,6 +970,64 @@ SDK には `client.beta.messages.thread(...)` のヘルパーがあり、`thread
 出典: [Claude Platform リリースノート（2026-11-23）](https://platform.claude.com/docs/en/release-notes/overview) ／ [Enterprise Frontier Safeguards（Claude Platform ドキュメント）](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/overview) ／ [組織 webhook（保管先のイベント）](https://platform.claude.com/docs/en/manage-claude/organization-webhooks#customer-owned-storage-events)
 
 ---
+
+## 34. 【2026-12-13追記】2026-11-30〜12-11 の更新 — async tools、Admin API、Terraform provider ほか
+
+Claude Platform リリースノート（2026-11-30〜12-11）で確認した内容です。
+
+### Messages API: async tools（2026-12-09、一般提供）
+
+遅いツールの呼び出しに、**すぐ答えて Claude に作業を続けさせ、結果は後で送る**仕組みです。
+
+- アプリは、ツール呼び出しに **`status` が `"running"` の `tool_result` ブロック**ですぐ答えます。Claude は、他の呼び出しやユーザーへの返答などを続けます。結果が出たら、別の `tool_result` で最終結果を送ります
+- `tools` に**待機用のツール（wait tool）**を宣言します。Claude は、結果が届くまでやることも言うこともないとき、これを呼びます
+- 対象は、**数分かかる custom tools**（テストの実行、ビルド、別システムのジョブなど）です。数秒で返るツールは、普通の結果のほうが簡単です（後から結果を送ると、たいてい追加のリクエストと応答が要るため）
+- API は、待機中に接続を開かず、タイムアウトも測らず、どの呼び出しが実行中かも報告しません。**状態は会話（messages）から読み取る**だけで、実行・待機・結果の送信はアプリが行います
+- **対応モデル（公式ドキュメント）**: Claude Fable 5.2・Mythos 5.2・Fable 5.1・Mythos 5.1・Fable 5・Mythos 5・Opus 5.5・Opus 5・Sonnet 5.5・Sonnet 5・Haiku 5.5・**Opus 4.8**。コードで確かめるには、Models API の `capabilities.async_tools.supported` を読みます
+- **対応基盤**: Claude API、Amazon Bedrock、Claude Platform on AWS、Claude Models on Google Cloud（Anthropic managed・Google managed）、Microsoft Foundry。`bedrock-runtime` は InvokeModel のみ（Converse は不可）で、AWS GovCloud では使えません
+- ZDR（ゼロデータ保持）の対象です。ただし、メッセージスレッドを使うときは、スレッド側の保持が会話全体に適用されます
+- リスクのある操作（デプロイや支払い）をするツールは、公式の「Handle async tool output safely」を先に読みます
+
+Managed Agents 版（`async_tools` を `{"type": "enabled"}`、パブリックベータ）は、[Managed Agents ガイド](/mdTechKnowledge/blog/claude-managed-agents-guide/) に書きました。
+
+### Admin API・Compliance API・管理系
+
+| 日付 | 内容 |
+|---|---|
+| 11-30 | **Enterprise Analytics API** に、新しいプロジェクトの日次の使用量を返す `GET /v1/organizations/analytics/projects`（ベータ）。従来のプロジェクトのエンドポイントは従来のプロジェクトだけを返す。**Compliance API** も新しいプロジェクトに対応（ベータ）。`is_coordinated` が `true` で ID が `chan_` で始まるプロジェクトを返し、リモートセッションの一覧に `project_ids[]` フィルタが加わった |
+| 12-03 | Compliance API のリモートセッション一覧で、`order_by=updated_at` と `updated_at.gte`・`updated_at.gt` により、**指定時刻以降に動きがあったセッションだけ**を取れる |
+| 12-04 | **Inference hooks の file checks**（Enterprise、ベータ）: claude.ai でメンバーがアップロードするファイルを、保存される前に、AI セキュリティサーバーが許可・拒否できる |
+| 12-08 | **Centralized Management が一般提供**。親組織が登録され Claude Enterprise 組織を含むなら、admin.claude.com で**全組織にまたがる Admin API キー**を作れる（claude.ai・Console で作る新しいキーは 1 組織のみ）。1 組織に限定した Compliance API キーが、Activity Feed のサインイン・サインアウトや親組織のセキュリティ設定の変更も読める |
+| 12-09 | **IP allowlist の Admin API**（ベータ）: Console または Claude Enterprise 組織の IP allowlist を、読み取り・置換できる |
+| 12-09 | **Connectors API**（Admin API、Claude Enterprise のベータ）: `read:compliance_org_data` スコープの Compliance Access Key で、組織のコネクタとコネクタの申請を読める。Activity Feed には Enterprise Admin API キーの承認・拒否・ブロックが記録される |
+| 12-09 | Compliance API の Activity Feed が、チャットやプロジェクトにアップロードされたファイルの **Microsoft Purview 機密ラベル（MIP ラベル）**を表示（ベータ） |
+| 12-09 | **Security center がベータを終了**（Claude Enterprise） |
+| 12-09 | Console の API キー（Admin API キーを含む）は、テレメトリーの送信先を**閲覧・テストだけ**できる。追加・変更・無効化・削除は、Console、管理者としてサインインした `ant` CLI、サービスアカウントの `org:admin` トークンで行う（その場合 `ANTHROPIC_API_KEY` は未設定に） |
+| 12-10 | **project tags の Admin API**（ベータ）: Claude Enterprise の使用量とコストを分類するプロジェクトのタグを、タグのキーの一覧、値の追加、プロジェクトへのタグ設定として、自社のシステムから扱える |
+| 12-11 | Compliance API が、新しいプロジェクトとそのファイルを**削除**できる。プロジェクトを削除すると、リモートセッションも削除され、そのセッションで続くチャットに影響しうるため、残すものは先にエクスポートする |
+
+### 観測性: Message Batch の OpenTelemetry（2026-12-10）
+
+Message Batch のリクエストを処理するとき、API が `anthropic.messages.create` の span を出します。大きなバッチでは span が多くなり、**Full content** では span にプロンプトと応答が含まれます。バッチの作成リクエストに、サンプリングのフラグをオフにした **`traceparent` ヘッダー**を付けると、そのバッチの span を止められます。
+
+### Terraform provider（ベータ、2026-12-03）
+
+Claude Platform のリソースをコードで管理できます。Terraform Registry の **`anthropics/anthropic`** から入れます。組織のリソース（workspaces・service accounts・Workload Identity Federation の issuers・federation rules）と、Managed Agents のリソース（agents・environments・vaults・skills）が対象です。Claude Models on Google Cloud（Anthropic managed）と Claude Platform on AWS では、多くのリソースを管理でき、**Amazon Bedrock 上の Managed Agents では agents・memory stores・memories** を管理できます。
+
+### 11月30日〜12月1日の更新（再掲）
+
+- **Claude Sonnet 4.5 がリタイア**（11/30）。`claude-sonnet-4-5-20250929` と `claude-sonnet-4-5` への Claude API のリクエストはエラーを返す。Sonnet 5.5 へ移行する
+- **Claude Opus 4.8 の fast mode を削除**（11/30）。`speed: "fast"` を指定するとエラー。続けるなら Opus 5.5 へ移行して `speed: "fast"` を維持する。詳細は [モデル廃止スケジュール & 移行ガイド](/mdTechKnowledge/blog/anthropic-model-deprecation-migration/) の第16章
+- **Claude Managed Agents on Amazon Bedrock**（12/1、ベータ）。詳細は [Managed Agents ガイド](/mdTechKnowledge/blog/claude-managed-agents-guide/)
+
+### Managed Agents の custom tools の権限ポリシー（2026-12-09）
+
+`auto`（サーバーが各呼び出しを確認）と `always_ask`（毎回自分で承認）を選べます。ポリシーのない custom tools は、レスポンスで `always_allow` と表示されるようになったため、`ant apply` の前に `ant` を更新します。
+
+出典: [Claude Platform リリースノート（2026-11-30〜12-11）](https://platform.claude.com/docs/en/release-notes/overview) ／ [Async tools（公式ドキュメント）](https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools) ／ [Terraform provider（公式ドキュメント）](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform)
+
+---
+
 
 ## まとめ — どの機能をいつ使うか
 
