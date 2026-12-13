@@ -1,10 +1,10 @@
 ---
 title: "Claude Code Plugin Marketplace ガイド — slash/hooks/サブエージェント/skills を束ねて配布・導入する"
 date: 2026-06-21
-updatedDate: 2026-10-31
+updatedDate: 2026-12-13
 category: "Claude技術解説"
 tags: ["Claude Code", "プラグイン", "Marketplace", "slash commands", "hooks", "サブエージェント", "skills", "MCP", "design"]
-excerpt: "Claude Code のプラグインは、slash commands・hooks・サブエージェント・skills・MCP サーバーを1つのパッケージに束ねて配布・導入できる仕組みです（2025年10月 公開ベータ）。/plugin コマンドでの検索・インストール、公式マーケットプレイス claude-plugins-official とサードパーティ/自前マーケットプレイスの追加方法、plugin.json の構成、作成の流れまでを公式ドキュメントベースで整理します。2026-08-17（v2.1.234）追加のバンドルスキル`/design`（Research Preview）、2026-09-04（v2.1.261）追加の`/skill-doctor`（未使用スキルとコンテキストコストの可視化）、2026-09-11（v2.1.269）追加の`claude plugin eval`（プラグインのevalスイート実行・ノープラグインベースラインとのスコア比較）も追記。 2026-09-29更新: 2026-09-23に公開された Claude Marketplace（2,000以上のコネクタ・プラグイン、3セクション構成）と、9/25に開設されたプラグイン申請窓口を追記。2026-10-03更新: `claude plugin configure`（v2.1.285）とClaude Mods・組み込みMod「You Should Know」（v2.1.287）を追記。2026-10-09更新: Modsの仕組み（イベントハンドラ・設定hookとの使い分け・動作環境・`--safe-mode`/`allowManagedModsOnly`・信頼の判断）と組み込みMod一覧、v2.1.288〜295のMod関連追加（`agent.spawn`・`claude plugin install --marketplace`・`$.ui.notify`等）を追記。 2026-10-01（v2.1.287）に加わった新しい拡張タイプ「Mods」（TypeScript/JavaScript の関数でプロンプトの書き換え・UI の追加・組み込み機能の置き換えができる）の仕組みと、v2.1.299〜302 までの追加も反映。"
+excerpt: "Claude Code のプラグインは、slash commands・hooks・サブエージェント・skills・MCP サーバーを1つのパッケージに束ねて配布・導入できる仕組みです（2025年10月 公開ベータ）。/plugin コマンドでの検索・インストール、公式マーケットプレイス claude-plugins-official とサードパーティ/自前マーケットプレイスの追加方法、plugin.json の構成、作成の流れまでを公式ドキュメントベースで整理します。2026-08-17（v2.1.234）追加のバンドルスキル`/design`（Research Preview）、2026-09-04（v2.1.261）追加の`/skill-doctor`（未使用スキルとコンテキストコストの可視化）、2026-09-11（v2.1.269）追加の`claude plugin eval`（プラグインのevalスイート実行・ノープラグインベースラインとのスコア比較）も追記。 2026-09-29更新: 2026-09-23に公開された Claude Marketplace（2,000以上のコネクタ・プラグイン、3セクション構成）と、9/25に開設されたプラグイン申請窓口を追記。2026-10-03更新: `claude plugin configure`（v2.1.285）とClaude Mods・組み込みMod「You Should Know」（v2.1.287）を追記。2026-10-09更新: Modsの仕組み（イベントハンドラ・設定hookとの使い分け・動作環境・`--safe-mode`/`allowManagedModsOnly`・信頼の判断）と組み込みMod一覧、v2.1.288〜295のMod関連追加（`agent.spawn`・`claude plugin install --marketplace`・`$.ui.notify`等）を追記。 2026-10-01（v2.1.287）に加わった新しい拡張タイプ「Mods」（TypeScript/JavaScript の関数でプロンプトの書き換え・UI の追加・組み込み機能の置き換えができる）の仕組みと、v2.1.299〜302 までの追加も反映。 2026-12-13更新: v2.1.303〜v2.1.346 のプラグイン関連の変更（git アドレスでのインストール、engines、optionalDependencies、管理された配布の変更など）を追記。"
 draft: false
 ---
 
@@ -359,6 +359,52 @@ Mods（v2.1.287 で登場。仕組みは上の【2026-10-01追記】【2026-10-0
 出典: [Claude Code CHANGELOG（v2.1.296〜v2.1.302）](https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md) ／ [Mods overview（公式ドキュメント）](https://code.claude.com/docs/en/plugins/mods/overview)
 
 ---
+
+## 【2026-12-13追記】v2.1.303〜v2.1.346 のプラグイン関連の変更
+
+上の【2026-10-17追記】のあと、v2.1.346（2026-12-11 PT）までに入ったプラグイン・マーケットプレイス関連の変更を、Claude Code の CHANGELOG で確認してまとめます。mod の細かな API の追加は省きます。
+
+### インストールと更新
+
+- **git のアドレスでインストール**（v2.1.337）: ターミナルの `/plugin install` に、`git@`・`https://`・`owner/repo` の形式のアドレスを入力するか貼り付けると、プラグインを入れてすぐ使えます
+- **`/plugin install <name>@<marketplace>` は、入力するとユーザースコープで即インストール**（v2.1.339）。以前のように詳細画面は開きません
+- **開いているセッションが、新しく入れたプラグインを自動で読み込みます**（v2.1.337・v2.1.339）。別のターミナルで `claude plugin install` したときや、SessionStart フックで入れたときも、`/reload-plugins` は要りません
+- **ローカルのマーケットプレイスのフォルダーから読み込んだプラグインの編集**は、default・accept edits モードで確認を挟みます（v2.1.339）
+- **アンインストール時の警告**（v2.1.346）: プラグインの保存済みオプションやシークレットが削除されていない可能性があるとき、`claude plugin uninstall` と `/plugin` が警告し、次にやることを示します
+- **ヘッドレスの初回起動**（`-p`・Agent SDK）では、取得したプラグインが次の起動か SDK の再読み込みまで読み込まれないことがあります（v2.1.335）
+- **サードパーティーのマーケットプレイスの掲載内容の変更**は、多くの場合、新しいバージョンか再インストールがないと届きません（v2.1.340）。git テンプレートの `insteadOf` の書き換えを適用できないと、プラグインのダウンロードは失敗します（v2.1.340）
+- **マーケットプレイスの `ref`** に、ブランチまたはタグ上の**任意のコミットの完全な ID** を指定できます（v2.1.325）。ただしこのバージョンより前のクライアントはそのピンを clone できず、そのマーケットプレイスは読み込まれません
+
+### plugin.json と依存関係
+
+- **`engines["claude-code"]`**（v2.1.323）: プラグインが対応する Claude Code のバージョン範囲を `plugin.json` に書けます。範囲外のプラグインは、インストール・更新・読み込みのどれもされません。インストールと更新は、範囲に収まる最新のバージョンを選びます
+- **`optionalDependencies`**（v2.1.331）: プラグインのマニフェストに書くと、そのプラグインと一緒に入り、単独で無効化・アンインストールもできるプラグインを指定できます。自動更新の通知では、依存関係として新しく入るプラグインが、更新されたプラグインとは別に示されます
+- **`plugin.json` の表示用フィールド**（`author`・`homepage` など）が不正でも、プラグインは**読み込まれます**（v2.1.326。以前は拒否）。無視されたフィールドは `/plugin` と `claude plugin list` に注記が出ます。組織で配るプラグインは、管理者が確認してください
+- **`claude plugin validate`** の拡張: TypeScript のフックモジュールの型チェック（v2.1.323）、コマンドとサーバーの **`Runs`** の一覧（v2.1.333）、mod が登録する名前の一覧（v2.1.333）。**`bin/` にファイルがあるプラグインは、v2.1.336 で警告（claude.ai が拒否するため。`--strict` で失敗）になり、v2.1.346 で注記に変わって `--strict` でも失敗しなくなりました**
+- **`claude plugin install --json`** の結果に、`commandPrinted`・`commandFailed`（v2.1.330）と `unsetOptionCount`（まだ設定していない `userConfig` のオプション数。v2.1.323）が入りました
+- インストールコマンドが stderr に書いたときは、成功でなく警告を表示します（v2.1.323）。マーケットプレイスとプラグインのインストールは、git の submodule が、リポジトリの記録するコミットでないと失敗します（v2.1.323）
+- スキル・コマンド・エージェントは、ファイル先頭のフロントマターが **64 KB を超えると読み込まれません**（`/status` がファイルを示す。v2.1.340）
+
+### 組織で配るとき（managed settings）
+
+- **`requiredByOrganization`**（v2.1.335）: `claude plugin list --json` で、組織が必須にしているプラグインが分かります。組織がプラグインを有効にするだけのときは、managed settings の承認ダイアログを出さなくなりました
+- **自動更新の予告**（v2.1.331）: 「将来のリリースで、**2026-11-30 以降**に、managed の `extraKnownMarketplaces` のマーケットプレイスが既定で自動更新される。外すには、そのエントリに `"autoUpdate": false` を書く」と案内されています。**v2.1.346 までの CHANGELOG には、この変更が実際に有効になったという記載は見つかりませんでした**。管理者は、自分の組織の `/status` の「Marketplace auto-update」の行（v2.1.329）で確認してください
+- 組織が設定したプラグインを入れられないとき、警告が出ます（v2.1.340）。組織がブロックするプラグインのオプションを `claude plugin configure`・`install --config`・`/plugin install` で指定しても拒否されます（v2.1.337）
+- 管理されたリモートのマーケットプレイスのプラグインで、`prependPlugins`・`appendPlugins` に載せたものは組織のものとして扱われ、`pluginDigests` は非推奨で無視されます（v2.1.325）
+- **クラウドセッション**は、リポジトリの `.claude/skills` にあるプラグインと mod を読み込みます（v2.1.335）。プラグインのフォルダーの外へ `../` で届くフックは、そこでは失敗し、シェルコマンドを止めうるため注意してください
+
+### `/plugin` の画面
+
+- **Built-in タブ**（v2.1.333）: 組み込みのプラグインをグループ別に表示し、組織の設定で固定されているものも示します。スピナーの言葉、`/stickers`、`/radio`、タブタイトルの印などが、オフにできる組み込みプラグインとして整理されました
+- 一覧やタブの操作（Home・End・PgUp・PgDn・クリック）、削除の確認が整えられました（v2.1.326）。プラグインの読み込みは、数が多いとき（特に Windows）で速くなりました（v2.1.341）
+- マーケットプレイスの追加などの確認は、「プラグインは、ファイルとシェルにアクセスできる状態で、あなたの PC でコードを実行しうる」と明示するようになりました（v2.1.325）
+
+> 上記は、CHANGELOG の記述をもとにした整理です。プラグイン作成者は、`engines` と `optionalDependencies` を使うときに、対象ユーザーの Claude Code のバージョンを確認してください。
+
+出典: [Claude Code CHANGELOG（v2.1.323〜v2.1.346）](https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md)
+
+---
+
 
 ## まとめ
 
