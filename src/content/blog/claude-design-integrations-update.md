@@ -1,12 +1,14 @@
 ---
 title: "Claude Design 連携アップデート（2026年5月） — Canva・Adobe・Blender 連携と外部エクスポート"
 date: 2026-05-02
-updatedDate: 2026-06-26
+updatedDate: 2026-12-13
 category: "Claude技術解説"
 tags: ["Claude", "Claude Design", "Anthropic Labs", "Canva", "Adobe", "Blender", "Connectors", "ビジュアルワークフロー"]
-excerpt: "2026年4月のリサーチプレビュー以降、Claude Designは外部ツール連携を急速に拡張。Canva送出に加え、Adobe Creative Cloud（Photoshop/Illustrator/Firefly等50+ツール）、Blender、Affinity、Autodesk Fusion、SketchUp、Ableton、Splice、Resolumeへの9コネクタが2026年4月28日に発表された。本稿では2026年5月時点の最新動向、ビジュアルワークフローの新パターン、外部エクスポート活用のヒントを整理する。"
+excerpt: "2026年4月のリサーチプレビュー以降、Claude Designは外部ツール連携を急速に拡張。Canva送出に加え、Adobe Creative Cloud（Photoshop/Illustrator/Firefly等50+ツール）、Blender、Affinity、Autodesk Fusion、SketchUp、Ableton、Splice、Resolumeへの9コネクタが2026年4月28日に発表された。本稿では2026年5月時点の最新動向、ビジュアルワークフローの新パターン、外部エクスポート活用のヒントを整理する。 2026-12-13更新: 独立版 claude.ai/design が12月14日に終了し、Design は Claude 内のアーティファクトになったことを追記。"
 draft: false
 ---
+
+> **【2026-12-13追記】** 本稿の執筆時点（2026年5月）の Claude Design は独立したサイトでした。**独立版の claude.ai/design は 2026年12月14日に終了**し、Design は Claude の中のアーティファクトの種類（全プランで利用可）になっています。プロジェクトは **Move to Claude** で移すか ZIP で保存します（チャットとコメントは移りません）。手順は [Claude Design 解説](/mdTechKnowledge/blog/claude-design-overview/) の「【2026-12-13追記】」を参照してください。コネクタの記述は、当時の独立版を前提にしています。
 
 ## はじめに — 2026年4月リサーチプレビューからの差分
 
