@@ -1,10 +1,10 @@
 ---
 title: "Claude Design 解説 — Opus 4.7搭載のビジュアル生成新プロダクト"
 date: 2026-04-26
-updatedDate: 2026-10-17
+updatedDate: 2026-12-13
 category: "Claude技術解説"
 tags: ["Claude", "Claude Design", "Anthropic Labs", "デザイン", "Opus 4.7", "Claude Code", "/design"]
-excerpt: "2026年4月17日リサーチプレビュー開始のClaude Design。Opus 4.7の高解像度ビジョンで、プレーン英語からプロトタイプ・スライド・ワンページャー・デザインシステムを生成。Pro/Max/Team/Enterprise向け。Figma株7%下落の市場インパクトも整理。2026年8月には/designコマンドとしてClaude Code CLI/Desktopに統合（research preview）。"
+excerpt: "2026年4月17日リサーチプレビュー開始のClaude Design。Opus 4.7の高解像度ビジョンで、プレーン英語からプロトタイプ・スライド・ワンページャー・デザインシステムを生成。Pro/Max/Team/Enterprise向け。Figma株7%下落の市場インパクトも整理。2026年8月には/designコマンドとしてClaude Code CLI/Desktopに統合（research preview）。 2026-12-13更新: 独立版 claude.ai/design が12月14日に終了するのを前に、移動・ダウンロードの手順と、チャット・コメントが移らない点を追記。"
 draft: false
 ---
 
@@ -215,6 +215,34 @@ Claude Codeの実行環境については、関連記事「[Claude Codeの実行
 出典: [Claude Dashboards and Motion — Claude](https://claude.com/resources/articles/dashboards-and-motion) ／ [Claude Code CHANGELOG（v2.1.302）](https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md)
 
 ---
+
+## 【2026-12-13追記】独立版 claude.ai/design は 2026-12-14 に終了 — 移し方と注意点
+
+12月1日の Claude changelog「Claude Design has moved into Claude」と、ヘルプ記事「Move from standalone Claude Design to Claude」に基づく最終案内です（2026-12-13 時点で確認）。
+
+- **Design は全プランのアーティファクトの種類**として Claude の中にあります（Free / Pro / Max / Ultra / Team / Enterprise）。Claude で新しいデザイン、デザインシステム、スライドを作ると、アーティファクトとして作られます
+- **独立版の終了日は 2026-12-14**。それまでは独立版も使えます
+- **プロジェクトを残す方法は 2 つ**（プロジェクトの所有者が行う）:
+  1. そのプロジェクトで **Move to Claude** を選ぶ
+  2. プロジェクトのファイルを **ZIP でダウンロード**する
+- **チャットとコメントは、どちらの方法でも含まれません**。独立版に残り、終了後しばらくして削除されます
+- **移動は取り消せません**。移したあと、元のプロジェクトは**読み取り専用**になります
+- 移せないものを残したいときは、所有者が 12月14日までに ZIP を取ります
+
+**デザインシステムの移行（ヘルプ記事）**
+- デザインシステムもプロジェクトと同じ方法で移します。各デザインシステムの所有者が移すか、組織の Owner が**まとめて**移せます。HIPAA 対応の構成では、Owner または Primary Owner が「Move everything」を使ったときだけ移ります
+- 移すと、所有者と共有相手はそのまま引き継がれます。所有者が組織を離れていれば、Primary Owner が所有者になります
+- **空のデザインシステムと、組み込みの初期テーマから作ったものは、編集していても移りません**
+- すでに移したデザインシステムは、独立版では全員が読み取り専用です。移したあとに独立版で編集した分は移っていないので、Claude 側でやり直してください
+- 「Organization-wide sharing」がオンのとき、公開済みで非公開でないデザインシステムは組織の全員に共有されます。特定のものを共有したくなければ、**移す前**に独立版で「Published」をオフにします。移したあとにオフにしても、Claude 側は変わりません
+- Team / Enterprise の Owner は、アーティファクトとデザインシステムが有効かを確認します（Enterprise ではデザインシステムは既定でオフ）。既定のデザインシステムの設定も、Owner に頼みます
+
+> 10月の整理（上の「【2026年10月】」の節）では、公開リンクが閉鎖後に機能しなくなる点を挙げていました。今回の公式の案内には、公開リンクの扱いは書かれていません。必要なら、公開済みの成果物を閉鎖前に ZIP で保存してください。
+
+出典: [Claude Design has moved into Claude（Claude changelog、2026-12-01）](https://claude.com/changelog/claude-design-has-moved-into-claude) ／ [Move from standalone Claude Design to Claude（ヘルプ）](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude)
+
+---
+
 
 ## まとめ
 
