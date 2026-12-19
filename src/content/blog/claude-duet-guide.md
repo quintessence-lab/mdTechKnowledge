@@ -1,7 +1,7 @@
 ---
 title: "Claude Duet 完全ガイド — 先に動いて知らせてくれる『プロアクティブ・エージェント』の仕組み・承認と安全性・使い分け"
 date: 2026-10-31
-updatedDate: 2026-12-13
+updatedDate: 2026-12-19
 category: "Claude技術解説"
 tags: ["Claude Duet", "プロアクティブエージェント", "Opus 5.5", "リサーチプレビュー", "Stripe Link", "auto mode", "Cowork", "Claude Code", "Routines", "Claude技術解説"]
 excerpt: "2026年10月21日に研究プレビューが始まった Claude Duet を、Anthropic の公式ページとリリースノートに基づいて整理する。Claude が『先に動く』エージェントとして、毎朝のブリーフ、数時間おきの確認、必要なときだけの通知を、専用の仮想マシン上で行う別アプリである。対象（ウェイトリスト・米国の Pro/Max/Ultra、Team・Enterprise は対象外）、中心モデル（Opus 5.5）、6,000以上のコネクタ、1本のスレッドで引き継ぐメモリとスキル、送信・支払い・署名・削除の事前承認と auto mode の分類器、Stripe Link の仮想カード、パスワードを直接見ない設計、機微情報の分類器、公式が認める限界までを扱う。Cowork・Claude Code・Routines との使い分け表と、報道ベースの競合比較（Meta Muse・OpenAI Dots）、API バージョン 2026-10-21 との関係も整理した。 2026-12-13更新: 2026-12-10 にリサーチプレビューを終了して一般提供になり、ウェイトリストなしで150か国以上の Pro/Max/Ultra/Team が使えるようになった点を第11章に追記。"
@@ -117,7 +117,7 @@ Anthropic は、従来の Claude との違いを次のように説明してい�
 | 主な用途 | 個人・小規模事業の**見張りと段取り**（メール・予定・請求など） | デスクトップ上で進める作業 | コードを書く・直す | 決まった手順の定期実行 |
 | 動作場所 | **専用の仮想マシン**（端末不要） | デスクトップ（リモート利用もあり） | 端末（ローカル） | クラウド |
 | 承認の考え方 | 送信・支払い・署名・削除は**事前承認** | セッション内で確認 | 権限モードによる | 事前に決めた範囲 |
-| 提供条件 | 米国の Pro/Max/Ultra（ウェイトリスト） | [Cowork の記事](/mdTechKnowledge/blog/claude-cowork-updates/)を参照 | 各記事を参照 | [Routines の記事](/mdTechKnowledge/blog/claude-code-routines-guide/)を参照 |
+| 提供条件 | 150 か国以上の Pro/Max/Ultra/Team（EEA・英国・スイスを除く。第11章） | [Cowork の記事](/mdTechKnowledge/blog/claude-cowork-updates/)を参照 | 各記事を参照 | [Routines の記事](/mdTechKnowledge/blog/claude-code-routines-guide/)を参照 |
 
 選び方の目安（本稿の見解）:
 
@@ -125,7 +125,7 @@ Anthropic は、従来の Claude との違いを次のように説明してい�
 - **決まった手順を決まった時刻に**回すなら、[Routines](/mdTechKnowledge/blog/claude-code-routines-guide/)。
 - **「何が起きているか」を先に知らせてほしい個人用途**で、承認を挟みながら任せたいなら Duet。
 
-Cowork・Claude Code・Web 版などの入口の全体像は [Claude のアクセス方法の記事](/mdTechKnowledge/blog/claude-access-methods-overview/) にあります。Duet は研究プレビューで対象も限られるため、そこでは4系統の早見表には加えていません。
+Cowork・Claude Code・Web 版などの入口の全体像は [Claude のアクセス方法の記事](/mdTechKnowledge/blog/claude-access-methods-overview/) にあります。Duet は独立した別アプリのため、そこでは4系統の早見表には加えていません。
 
 ## 8. 競合との位置づけ（報道ベース）
 
