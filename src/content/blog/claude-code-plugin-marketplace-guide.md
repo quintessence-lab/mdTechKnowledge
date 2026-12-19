@@ -1,10 +1,10 @@
 ---
 title: "Claude Code Plugin Marketplace ガイド — slash/hooks/サブエージェント/skills を束ねて配布・導入する"
 date: 2026-06-21
-updatedDate: 2026-12-13
+updatedDate: 2026-12-19
 category: "Claude技術解説"
 tags: ["Claude Code", "プラグイン", "Marketplace", "slash commands", "hooks", "サブエージェント", "skills", "MCP", "design"]
-excerpt: "Claude Code のプラグインは、slash commands・hooks・サブエージェント・skills・MCP サーバーを1つのパッケージに束ねて配布・導入できる仕組みです（2025年10月 公開ベータ）。/plugin コマンドでの検索・インストール、公式マーケットプレイス claude-plugins-official とサードパーティ/自前マーケットプレイスの追加方法、plugin.json の構成、作成の流れまでを公式ドキュメントベースで整理します。2026-08-17（v2.1.234）追加のバンドルスキル`/design`（Research Preview）、2026-09-04（v2.1.261）追加の`/skill-doctor`（未使用スキルとコンテキストコストの可視化）、2026-09-11（v2.1.269）追加の`claude plugin eval`（プラグインのevalスイート実行・ノープラグインベースラインとのスコア比較）も追記。 2026-09-29更新: 2026-09-23に公開された Claude Marketplace（2,000以上のコネクタ・プラグイン、3セクション構成）と、9/25に開設されたプラグイン申請窓口を追記。2026-10-03更新: `claude plugin configure`（v2.1.285）とClaude Mods・組み込みMod「You Should Know」（v2.1.287）を追記。2026-10-09更新: Modsの仕組み（イベントハンドラ・設定hookとの使い分け・動作環境・`--safe-mode`/`allowManagedModsOnly`・信頼の判断）と組み込みMod一覧、v2.1.288〜295のMod関連追加（`agent.spawn`・`claude plugin install --marketplace`・`$.ui.notify`等）を追記。 2026-10-01（v2.1.287）に加わった新しい拡張タイプ「Mods」（TypeScript/JavaScript の関数でプロンプトの書き換え・UI の追加・組み込み機能の置き換えができる）の仕組みと、v2.1.299〜302 までの追加も反映。 2026-12-13更新: v2.1.303〜v2.1.346 のプラグイン関連の変更（git アドレスでのインストール、engines、optionalDependencies、管理された配布の変更など）を追記。"
+excerpt: "Claude Code のプラグインは、slash commands・hooks・サブエージェント・skills・MCP サーバーを1つのパッケージに束ねて配布・導入できる仕組みです（2025年10月 公開ベータ）。/plugin コマンドでの検索・インストール、公式マーケットプレイス claude-plugins-official とサードパーティ/自前マーケットプレイスの追加方法、plugin.json の構成、作成の流れまでを公式ドキュメントベースで整理します。2026-08-17（v2.1.234）追加のバンドルスキル`/design`（Research Preview）、2026-09-04（v2.1.261）追加の`/skill-doctor`（未使用スキルとコンテキストコストの可視化）、2026-09-11（v2.1.269）追加の`claude plugin eval`（プラグインのevalスイート実行・ノープラグインベースラインとのスコア比較）も追記。 2026-09-29更新: 2026-09-23に公開された Claude Marketplace（2,000以上のコネクタ・プラグイン、3セクション構成）と、9/25に開設されたプラグイン申請窓口を追記。2026-10-03更新: `claude plugin configure`（v2.1.285）とClaude Mods・組み込みMod「You Should Know」（v2.1.287）を追記。2026-10-09更新: Modsの仕組み（イベントハンドラ・設定hookとの使い分け・動作環境・`--safe-mode`/`allowManagedModsOnly`・信頼の判断）と組み込みMod一覧、v2.1.288〜295のMod関連追加（`agent.spawn`・`claude plugin install --marketplace`・`$.ui.notify`等）を追記。 2026-10-01（v2.1.287）に加わった新しい拡張タイプ「Mods」（TypeScript/JavaScript の関数でプロンプトの書き換え・UI の追加・組み込み機能の置き換えができる）の仕組みと、v2.1.299〜302 までの追加も反映。 2026-12-13更新: v2.1.303〜v2.1.346 のプラグイン関連の変更（git アドレスでのインストール、engines、optionalDependencies、管理された配布の変更など）を追記。 2026-12-19更新: Plugins API の一般提供と v2.1.347〜353 のプラグイン関連の変更を追記。"
 draft: false
 ---
 
@@ -405,6 +405,27 @@ Mods（v2.1.287 で登場。仕組みは上の【2026-10-01追記】【2026-10-0
 
 ---
 
+
+## 【2026-12-19追記】Plugins API の一般提供と、v2.1.347〜2.1.353 の変更
+
+### Plugins API（組織向け）
+
+- **2026-12-14 にベータを終了**し、`ce-plugins-2026-09-01` のベータヘッダーは不要になりました。ヘッダーなしのリクエストには、有効な `anthropic-version` ヘッダーが必要です
+- Claude Enterprise の組織は、プラグインの**棚卸し**、自社のパイプラインからの**新しい版の公開**、**利用できる人の制御**ができます
+- ヘッダーなしの応答では、`content_scan.reason` の値が**ハイフンからアンダースコア**に変わります（例: `credential_exposure`）。値を比較するコードは確認してください
+- **12月18日**: Git 同期した組織所有プラグインの更新が、内容スキャンの完了を待つことがあります。その間、メンバーは手元の版を使い続けます。**最新版がそのまま配信されているとは仮定しない**ようにします（段階的に展開）
+
+### Claude Code 側
+
+- **`pluginRedirects`（管理設定、v2.1.352）**: 組織が、ユーザーを管理下のマーケットプレイスの確認済みの写しへ移せます。有効・無効の状態と、秘密でないオプションは引き継がれます
+- **組み込みプラグイン「Claude Platform」（v2.1.349）**: 開発中に Claude API のドキュメントを検索します（Pro / Max / Ultra の対話ターミナル。`/plugin` でオフ）
+- **読み込みの変更（v2.1.349）**: `extraKnownMarketplaces` が設定されていても、対話セッションはプロジェクトの `enabledPlugins` にある未インストールのプラグインを読み込みません。インストールするか `/reload-plugins` を実行します
+- **アンインストール時の警告（v2.1.347）**: マーケットプレイスの削除や `claude plugin prune` で、保存したオプションや秘密情報を消せなかった場合に警告します
+- **`claude plugin disable --all`（v2.1.353）**: 既定でオンの組み込みプラグインは、そのまま残します
+
+出典: [Claude Platform release notes](https://platform.claude.com/docs/en/release-notes/overview) ／ [Plugins API](https://platform.claude.com/docs/en/manage-claude/plugins-api) ／ [Claude Code CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)
+
+---
 
 ## まとめ
 
