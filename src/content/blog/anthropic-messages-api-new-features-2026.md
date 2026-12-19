@@ -1,10 +1,10 @@
 ---
 title: "Anthropic Messages API 新機能まとめ（2026年5〜10月）— Web検索動的フィルタ・キャッシュ診断・会話途中systemメッセージ・Opus5対応・Browser use tool・Fable 5.1/Mythos 5.1・Opus 5.5対応"
 date: 2026-06-20
-updatedDate: 2026-12-13
+updatedDate: 2026-12-19
 category: "Claude技術解説"
 tags: ["Anthropic", "Claude API", "Messages API", "Web Search", "Cache Diagnostics", "Prompt Caching", "Opus 4.8", "Opus 5", "プロンプトキャッシュ", "Compliance API", "EU AI Act", "Browser use tool", "Python SDK", "Fable 5.1", "Mythos 5.1", "Haiku 5.5", "Models API"]
-excerpt: "2026年5〜10月に Anthropic Messages API・管理系 API へ追加された重要な新機能を公式リリースノート一次ソースで整理。Web検索ツールのGAと動的フィルタリング（精度平均+11%・入力トークン-24%、code_execution併用で無料）、プロンプトキャッシュのミス原因を返す Cache Diagnostics（cache_miss_reason 6種）、Opus 4.8 の会話途中 system メッセージ（キャッシュ維持）、拒否種別を返す stop_details、Workload Identity Federation・APIキー有効期限設定、7月の Admin API User Management ベータ・HIPAA セルフサービス設定、Claude Opus 5 対応の thinking disabled 制限（xhigh/maxで400エラー）・Mid-conversation tool changes・fallbacks defaultモード、8月前半の拒否時課金廃止の明確化・Advisor Tool max_tokensパラメータ・Compliance APIのCowork/Claude Code統合カバー・EU AI Act対応ウォーターマーキングに加え、8月19〜20日集中リリースの Computer use tool GA・新登場 Browser use tool・Files/Skills/Admin API GA・Python SDK v1.0（破壊的変更多数）、9月1日の Fable 5.1/Mythos 5.1リリースに伴うtool_choice制限・thinking保持ルール変更・キャッシュ90%値下げ・Per-Message Effort（9月3日Google Cloud対応拡大）、9月14日のOn-demand conversation compaction（任意タイミングでの会話圧縮ベータ）・9月18日のCompliance APIがClaude in Chromeセッションに対応、9月22日のClaude Opus 5.5リリース（thinking無効化不可・tool_choice any/tool廃止等のAPI破壊的変更）・Inline tools beta（会話途中でのツール定義変更）、9月23日のCache Diagnostics GA化、9月24日のRefusal課金の再開（bio/frontier_llm/reasoning_extractionの3カテゴリは出力前の拒否でも課金）・Compliance API Activity Feedが名称・タイトルを返さなくなった破壊的変更・Claude for Microsoft 365セッションのGA化まで、対応モデル・betaヘッダー・コード例つきで横断解説する。 2026-09-29更新: Claude Sonnet 5.5（9/28）のリリースと5つのAPI破壊的変更を第22章に追加。2026-10-03更新: Claude Sonnet 4.5の廃止通知（9/30、リタイアは11/30・移行先Sonnet 5.5）を第23章に追加。2026-10-09更新: Claude Haiku 5.5（10/7、$0.10/$0.50・Haiku 4.5からの破壊的変更）・Sonnet 5.5のキャッシュ読取半額化・Models APIの`line`/`thinking.types.disabled`/`server_tools`フィールドを第24章に追加。 2026-11-19更新: 第32章に Linked billing（11/17 ベータ）と、Compliance API のセキュリティポスチャ（11/05 ベータ）などを追記。 2026-11-28更新: 第33章に Enterprise Frontier Safeguards（beta・11/23）と組織 webhook の external_storage イベント、Opus 4.5 の廃止通知を追加。 2026-12-13更新: 11月30日〜12月11日の更新（Messages API の async tools、Admin API の IP allowlist・project tags・Connectors、Terraform provider など）を第34章に追記。"
+excerpt: "2026年5〜10月に Anthropic Messages API・管理系 API へ追加された重要な新機能を公式リリースノート一次ソースで整理。Web検索ツールのGAと動的フィルタリング（精度平均+11%・入力トークン-24%、code_execution併用で無料）、プロンプトキャッシュのミス原因を返す Cache Diagnostics（cache_miss_reason 6種）、Opus 4.8 の会話途中 system メッセージ（キャッシュ維持）、拒否種別を返す stop_details、Workload Identity Federation・APIキー有効期限設定、7月の Admin API User Management ベータ・HIPAA セルフサービス設定、Claude Opus 5 対応の thinking disabled 制限（xhigh/maxで400エラー）・Mid-conversation tool changes・fallbacks defaultモード、8月前半の拒否時課金廃止の明確化・Advisor Tool max_tokensパラメータ・Compliance APIのCowork/Claude Code統合カバー・EU AI Act対応ウォーターマーキングに加え、8月19〜20日集中リリースの Computer use tool GA・新登場 Browser use tool・Files/Skills/Admin API GA・Python SDK v1.0（破壊的変更多数）、9月1日の Fable 5.1/Mythos 5.1リリースに伴うtool_choice制限・thinking保持ルール変更・キャッシュ90%値下げ・Per-Message Effort（9月3日Google Cloud対応拡大）、9月14日のOn-demand conversation compaction（任意タイミングでの会話圧縮ベータ）・9月18日のCompliance APIがClaude in Chromeセッションに対応、9月22日のClaude Opus 5.5リリース（thinking無効化不可・tool_choice any/tool廃止等のAPI破壊的変更）・Inline tools beta（会話途中でのツール定義変更）、9月23日のCache Diagnostics GA化、9月24日のRefusal課金の再開（bio/frontier_llm/reasoning_extractionの3カテゴリは出力前の拒否でも課金）・Compliance API Activity Feedが名称・タイトルを返さなくなった破壊的変更・Claude for Microsoft 365セッションのGA化まで、対応モデル・betaヘッダー・コード例つきで横断解説する。 2026-09-29更新: Claude Sonnet 5.5（9/28）のリリースと5つのAPI破壊的変更を第22章に追加。2026-10-03更新: Claude Sonnet 4.5の廃止通知（9/30、リタイアは11/30・移行先Sonnet 5.5）を第23章に追加。2026-10-09更新: Claude Haiku 5.5（10/7、$0.10/$0.50・Haiku 4.5からの破壊的変更）・Sonnet 5.5のキャッシュ読取半額化・Models APIの`line`/`thinking.types.disabled`/`server_tools`フィールドを第24章に追加。 2026-11-19更新: 第32章に Linked billing（11/17 ベータ）と、Compliance API のセキュリティポスチャ（11/05 ベータ）などを追記。 2026-11-28更新: 第33章に Enterprise Frontier Safeguards（beta・11/23）と組織 webhook の external_storage イベント、Opus 4.5 の廃止通知を追加。 2026-12-13更新: 11月30日〜12月11日の更新（Messages API の async tools、Admin API の IP allowlist・project tags・Connectors、Terraform provider など）を第34章に追記。 2026-12-19更新: 12/14〜18 の更新（Rust SDK・MCP の画像・TLS 証明書の変更など）を追記。"
 draft: false
 ---
 
@@ -1028,6 +1028,25 @@ Claude Platform のリソースをコードで管理できます。Terraform Reg
 
 ---
 
+
+## 35. 【2026-12-19追記】12月14〜18日の更新
+
+| 日付（PT） | 内容 |
+|---|---|
+| 12/14 | **Plugins API が一般提供**。ベータヘッダー不要に |
+| 12/15 | `limited` ネットワークの Managed Agents クラウドサンドボックスから、**別の組織の API キーやトークンを使う呼び出しなどを拒否**し始めた（段階的）。API tracing が Google Cloud（Anthropic 管理）、OpenAI 互換エンドポイント、MCP サーバーへのリクエストに対応。**Terraform provider の最新版に破壊的変更** |
+| 12/16 | **OpenTelemetry export がベータ終了**。**Sign in with Claude**（ベータ）。**Rust SDK**（public beta、`cargo add anthropic`）。Enterprise 向けに、使用量と費用のタグ別内訳（ベータ） |
+| 12/17 | 承認された企業が、顧客に **Enterprise Frontier Safeguards** を提供できる（ベータ） |
+| 12/18 | **MCP コネクタでツールが返す画像を Claude が受け取れる**（ベータ、`mcp-client-2026-11-21`）。組織所有プラグインの Git 同期の更新がスキャン完了を待つように |
+
+**対応が必要になりうるもの**
+
+- **TLS 証明書が P-384 鍵に変わります**。多くのクライアントは変更不要です。TLS 1.2 で P-384 に対応していないクライアントやプロキシは、TLS 1.3（推奨）か P-384 を今のうちに有効にします。**Claude API は将来 TLS 1.3 が必須**になります。証明書をピン留めしている場合は、ピンを確認してください
+- **Terraform provider**: 一部の引数と属性がオブジェクトになりました。文字列で指定すると `terraform plan` が止まります。**文字列と比較している場合はエラーにならず、リソースの変更・削除・作成につながる**おそれがあります。[provider の CHANGELOG](https://github.com/anthropics/terraform-provider-anthropic/blob/main/CHANGELOG.md) を確認してから更新してください
+
+出典: [Claude Platform release notes](https://platform.claude.com/docs/en/release-notes/overview)
+
+---
 
 ## まとめ — どの機能をいつ使うか
 
