@@ -3,8 +3,8 @@ title: "Claude Cowork アップデートまとめ"
 date: 2026-04-26
 category: "Claude技術解説"
 tags: ["Claude", "Cowork", "エージェント", "Claude Desktop", "Computer Use", "KPMG", "Claude for Legal", "Finance Agents"]
-excerpt: "AnthropicのデスクトップAIエージェント機能「Claude Cowork」のリリースから2026年4月GA移行・Live Artifacts・Amazon Bedrock対応・Claude for Small Business・PwC 拡大パートナーシップ・KPMG Digital Gateway（276,000人 / 138 か国 / 2026-05-19）・Claude for Legal（20+ MCPコネクタ・12 practice-area プラグイン、2026-05-12）・Finance Agents 10 テンプレート（2026年5月）・Cowork 5時間制限2倍キャンペーン（2026年6月）・エンタープライズ向けコネクタ一括認可EMA（Okta／2026-06-18ベータ）・Cowork の Web/iOS/Android 展開とリモートセッション（2026-07-07）・Claude for Teachers 米国K-12教育者向け無料プログラム（2026-07-14）・Chrome サイドパネルの完全 Cowork セッション化（会話とスキル/コネクタを desktop/web/mobile と共有、ブラウザ内クリック・フォーム入力等の実アクション対応、Max/Team から展開、2026-08-12）・Claude Tag が新体験へ完全移行（チャンネルメモリ・スタンディングインストラクション・ambient mode、2026-08-03）・Cowork Built-in Browser（デスクトップアプリ専用の隔離ブラウザでナビゲート・クリック・入力、ユーザーのタブ/パスワードは非共有、2026-08-26）・Smart Reports（Enterprise向けベータ、チームの利用状況・コスト・スキル候補を自動分析）・CoworkとChatが1つのClaudeに統合（Claude Docs/Claude Slides新設・Design会話内対応、Pro/Maxから数週間かけてロールアウト、2026-09-16）・Claude Tagがチャンネルでの個人コネクタに対応（レビューモード/オートモード、Teamプランでロールアウト中、2026-09-24）・Claude for Google Workspace（Docs/Sheets/Slidesのサイドバー＋コネクタ、公開ベータ、2026-10-06）・Claude Desktop v2.16120.0〜v2.31226.0のCowork関連更新（スケジュールタスクの既定がAutomatically approveに、macOS 14以降必須、11月10日のUnified Claude全組織オン）までのアップデートをリリース順に整理。 2026-11-19更新: Claude Meetings（11/12 ベータ）、Claude Whiteboards・Claude Sheets（11/10 ベータ）、Dashboards から Claude Data への改称（GA）を追記。 2026-11-28更新: 11/20 の Computer use（ベータ・Team と Enterprise）と iOS アプリの見た目の刷新、11/24 の Artifact のアプリ化（ベータ）・月次 recap の正式化・接続アプリとのファイル受け渡し（ベータ）を追記。"
-updatedDate: 2026-11-28
+excerpt: "AnthropicのデスクトップAIエージェント機能「Claude Cowork」のリリースから2026年4月GA移行・Live Artifacts・Amazon Bedrock対応・Claude for Small Business・PwC 拡大パートナーシップ・KPMG Digital Gateway（276,000人 / 138 か国 / 2026-05-19）・Claude for Legal（20+ MCPコネクタ・12 practice-area プラグイン、2026-05-12）・Finance Agents 10 テンプレート（2026年5月）・Cowork 5時間制限2倍キャンペーン（2026年6月）・エンタープライズ向けコネクタ一括認可EMA（Okta／2026-06-18ベータ）・Cowork の Web/iOS/Android 展開とリモートセッション（2026-07-07）・Claude for Teachers 米国K-12教育者向け無料プログラム（2026-07-14）・Chrome サイドパネルの完全 Cowork セッション化（会話とスキル/コネクタを desktop/web/mobile と共有、ブラウザ内クリック・フォーム入力等の実アクション対応、Max/Team から展開、2026-08-12）・Claude Tag が新体験へ完全移行（チャンネルメモリ・スタンディングインストラクション・ambient mode、2026-08-03）・Cowork Built-in Browser（デスクトップアプリ専用の隔離ブラウザでナビゲート・クリック・入力、ユーザーのタブ/パスワードは非共有、2026-08-26）・Smart Reports（Enterprise向けベータ、チームの利用状況・コスト・スキル候補を自動分析）・CoworkとChatが1つのClaudeに統合（Claude Docs/Claude Slides新設・Design会話内対応、Pro/Maxから数週間かけてロールアウト、2026-09-16）・Claude Tagがチャンネルでの個人コネクタに対応（レビューモード/オートモード、Teamプランでロールアウト中、2026-09-24）・Claude for Google Workspace（Docs/Sheets/Slidesのサイドバー＋コネクタ、公開ベータ、2026-10-06）・Claude Desktop v2.16120.0〜v2.31226.0のCowork関連更新（スケジュールタスクの既定がAutomatically approveに、macOS 14以降必須、11月10日のUnified Claude全組織オン）までのアップデートをリリース順に整理。 2026-11-19更新: Claude Meetings（11/12 ベータ）、Claude Whiteboards・Claude Sheets（11/10 ベータ）、Dashboards から Claude Data への改称（GA）を追記。 2026-11-28更新: 11/20 の Computer use（ベータ・Team と Enterprise）と iOS アプリの見た目の刷新、11/24 の Artifact のアプリ化（ベータ）・月次 recap の正式化・接続アプリとのファイル受け渡し（ベータ）を追記。 2026-12-19更新: Dispatch の廃止と Microsoft 365 のファイル全体の取得を追記。"
+updatedDate: 2026-12-19
 draft: false
 ---
 
@@ -727,6 +727,23 @@ Claude apps のリリースノート（2026-11-20、2026-11-24）から、Cowork
 **本稿で確認できていないこと**: Computer use のベータで、どのアプリや操作が対象か、料金、制限は、リリースノートの文面に載っていません。
 
 出典: [Claude apps リリースノート（Claude ヘルプセンター）](https://support.claude.com/en/articles/12138966-release-notes)（2026-11-20・2026-11-24。2026-11-28 確認）
+
+---
+
+## 【2026-12-19追記】Dispatch の廃止と、Microsoft 365 のファイル全体の取得（12月11日）
+
+### Dispatch は廃止されました
+
+- **Claude Cowork の Dispatch は、全員に対して廃止されました**。Dispatch のメッセージは送れず、**Dispatch で作った予定タスクは、PC で実行されなくなります**
+- 代わりに、Cowork はクラウドで実行でき、Web・デスクトップ・モバイルから始めて様子を確認できます
+- **Dispatch のメモリとチャットは自動では移りません**。組織が許可していれば、どのプランでもメモリ・チャット・タスク一覧をダウンロードできます。Pro / Max / Ultra では非公開プロジェクトへのコピーもできます
+- 保存の操作は、その PC の **Settings > Desktop app** にあります。廃止の通知が表示されてから**少なくとも30日間**は残ります
+
+### Microsoft 365 のファイル全体
+
+ファイルを保存できる Claude のアプリでは、Claude が Microsoft 365 から**テキストだけでなくファイル全体**を要求できるようになりました（一般提供）。
+
+出典: [Dispatch in Claude Cowork is now retired](https://claude.com/changelog/dispatch-is-now-retired) ／ [Claude changelog](https://claude.com/changelog)（2026-12-11）
 
 ---
 
