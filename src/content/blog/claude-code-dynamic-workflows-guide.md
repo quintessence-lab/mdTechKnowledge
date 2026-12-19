@@ -1,10 +1,10 @@
 ---
 title: "Claude Code Dynamic Workflows 完全ガイド — 最大1000サブエージェントを束ねる自動オーケストレーション"
 date: 2026-05-30
-updatedDate: 2026-10-24
+updatedDate: 2026-12-19
 category: "Claude技術解説"
 tags: ["Claude Code", "Dynamic Workflows", "マルチエージェント", "オーケストレーション", "並列処理", "ultracode", "v2.1.160", "v2.1.172", "v2.1.212", "v2.1.218", "v2.1.228", "ネストサブエージェント", "Research Preview"]
-excerpt: "Claude Code v2.1.154（2026-05-28 PT）で追加された Dynamic Workflows（Research Preview）を徹底解説。プロンプトに ultracode と書くだけで Claude が JavaScript スクリプトを自動生成し、同時最大16・総計最大1000サブエージェントをファンアウト実行する仕組み、3つの起動方法、/workflows での監視・停止、ultracode と effort レベルの正確な関係、コストと暴走防止、既存機能との棲み分けまで網羅。トリガー語が v2.1.160 で workflow から ultracode へ改称された点、v2.1.202 の `/config` サイズ設定、v2.1.212 のセッション全体サブエージェント上限（既定200・Dynamic Workflowsの1000/runとは別軸）と `/fork` の再設計、v2.1.218 でのデフォルトサイズガイドライン medium（15エージェント未満）化、v2.1.219 の `workflowSizeGuideline` 設定キー追加、v2.1.228 での200件セッション上限の廃止（同時実行数・生成階層の上限は継続）、v2.1.269 の`CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`環境変数（既定の同時16を1〜256で明示調整可能に）、v2.1.296 の`CLAUDE_CODE_WORKFLOW_SUBAGENT_MODEL`環境変数（Workflow内の全エージェントを1モデルに固定）と、2026-10-09 に Managed Agents API へ追加された Dynamic workflows（ベータ）との対応関係も補足。"
+excerpt: "Claude Code v2.1.154（2026-05-28 PT）で追加された Dynamic Workflows（Research Preview）を徹底解説。プロンプトに ultracode と書くだけで Claude が JavaScript スクリプトを自動生成し、同時最大16・総計最大1000サブエージェントをファンアウト実行する仕組み、3つの起動方法、/workflows での監視・停止、ultracode と effort レベルの正確な関係、コストと暴走防止、既存機能との棲み分けまで網羅。トリガー語が v2.1.160 で workflow から ultracode へ改称された点、v2.1.202 の `/config` サイズ設定、v2.1.212 のセッション全体サブエージェント上限（既定200・Dynamic Workflowsの1000/runとは別軸）と `/fork` の再設計、v2.1.218 でのデフォルトサイズガイドライン medium（15エージェント未満）化、v2.1.219 の `workflowSizeGuideline` 設定キー追加、v2.1.228 での200件セッション上限の廃止（同時実行数・生成階層の上限は継続）、v2.1.269 の`CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`環境変数（既定の同時16を1〜256で明示調整可能に）、v2.1.296 の`CLAUDE_CODE_WORKFLOW_SUBAGENT_MODEL`環境変数（Workflow内の全エージェントを1モデルに固定）と、2026-10-09 に Managed Agents API へ追加された Dynamic workflows（ベータ）との対応関係も補足。 2026-12-19更新: v2.1.345 のワークフロー再開（/workflows の p）を追記。"
 draft: false
 ---
 
@@ -390,6 +390,17 @@ Claude Code 版の「総計最大1000」と数字は一致しますが、別の�
 - **Workflow resume の修正**（v2.1.305）: 再開時に、完了済みの `pipeline()` / `parallel()` のエージェントを再実行せず、run の journal から結果を返すようになりました。
 
 出典: [Claude Code CHANGELOG（v2.1.299・v2.1.302・v2.1.305・v2.1.307）](https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md)
+
+---
+
+## 17. 【2026-12-19追記】v2.1.345 — 失敗・停止したワークフローを再開できる
+
+**v2.1.345**（2026-12-10 PT）で、失敗したワークフローや自分で止めたワークフローを再開できるようになりました。`/workflows` で **`p`** を押します。**完了済みのエージェントは再実行されません**。
+
+- 第5章のキー表の `p`（一時停止／再開）に、失敗・停止後の再開が加わった形です
+- v2.1.340 では、Claude の作業中に再開を頼んだワークフローも **Esc** で取り消せるようになり、"bad file descriptor" で停止することがある問題も修正されました
+
+出典: [Claude Code CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)
 
 ---
 
