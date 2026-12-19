@@ -1,10 +1,10 @@
 ---
 title: "Claude Design 解説 — Opus 4.7搭載のビジュアル生成新プロダクト"
 date: 2026-04-26
-updatedDate: 2026-12-13
+updatedDate: 2026-12-19
 category: "Claude技術解説"
 tags: ["Claude", "Claude Design", "Anthropic Labs", "デザイン", "Opus 4.7", "Claude Code", "/design"]
-excerpt: "2026年4月17日リサーチプレビュー開始のClaude Design。Opus 4.7の高解像度ビジョンで、プレーン英語からプロトタイプ・スライド・ワンページャー・デザインシステムを生成。Pro/Max/Team/Enterprise向け。Figma株7%下落の市場インパクトも整理。2026年8月には/designコマンドとしてClaude Code CLI/Desktopに統合（research preview）。 2026-12-13更新: 独立版 claude.ai/design が12月14日に終了するのを前に、移動・ダウンロードの手順と、チャット・コメントが移らない点を追記。"
+excerpt: "2026年4月17日リサーチプレビュー開始のClaude Design。Opus 4.7の高解像度ビジョンで、プレーン英語からプロトタイプ・スライド・ワンページャー・デザインシステムを生成。Pro/Max/Team/Enterprise向け。Figma株7%下落の市場インパクトも整理。2026年8月には/designコマンドとしてClaude Code CLI/Desktopに統合（research preview）。 2026-12-13更新: 独立版 claude.ai/design が12月14日に終了するのを前に、移動・ダウンロードの手順と、チャット・コメントが移らない点を追記。 2026-12-19更新: 独立版 claude.ai/design の終了済みと閉鎖後の移し方、Claude Code v2.1.349 の /design 系コマンドの変更を追記。"
 draft: false
 ---
 
@@ -243,6 +243,21 @@ Claude Codeの実行環境については、関連記事「[Claude Codeの実行
 
 ---
 
+
+## 【2026-12-19追記】独立版は終了済み — 閉鎖後の移し方
+
+**独立版の claude.ai/design は 2026年12月14日に終了しました**。上の12月13日の節にある「終了日」「独立版も使えます」は、終了前の案内です。公式ヘルプ（2026-12-19 確認）では、次のようになっています。
+
+- claude.ai/design を開くと、Claude が開きます。新しいデザインは、どのチャット、Claude Code、**Artifacts** ページからでも始められ、全画面のキャンバスで開きます（Free / Pro / Max / Ultra / Team / Enterprise）
+- 旧サイトでは、プロジェクトを開くことも直すこともできません。**チャットとコメントは移らず、読めなくなりました**
+- **残っているプロジェクトは、今からでも移せます**。Artifacts ページ（Free / Pro / Max / Ultra では「Your library」）で、対象の行の「…」メニューから **Move to Claude** か **Download project** を選びます。公式の changelog は「削除される前に」と書いていますが、削除の期日は示されていません
+- 移したプロジェクトは、キャンバスではなく1ページずつ開きます。手で直すには「Convert to Artboards」を選びます（利用上限を消費します）
+
+**Claude Code 側の変更（v2.1.349）**: `/design-login`・`/design consent`・`/design revoke` は**削除**され、`/design-sync` の公開先は **Design System のアーティファクトだけ**になりました。本記事の `/design-sync` 周りの過去の記述は、この変更の前のものです。
+
+出典: [Move from standalone Claude Design to Claude（ヘルプ）](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude) ／ [Claude Design is now built into Claude（2026-12-14）](https://claude.com/changelog/claude-design-built-into-claude) ／ [Claude Code CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)
+
+---
 
 ## まとめ
 
