@@ -1,10 +1,10 @@
 ---
 title: "【重要Tips】Claude Cowork / ブラウザ / Claude Code（端末） / Claude Code Web の使い分け早わかり"
 date: 2026-05-03
-updatedDate: 2026-11-13
+updatedDate: 2026-12-19
 category: "Claude技術解説"
 tags: ["Claude", "Claude Cowork", "Claude Code", "初心者向け", "アクセス方法", "使い分け", "課金", "Agent SDK"]
-excerpt: "Claude を使う4つの主要な入り口（Claude Cowork / ブラウザ / Claude Code 端末 / Claude Code Web）について、アクセスURL・実行場所・対象ユーザー・適した用途を初心者向けに整理。2026/6/15予定だったインタラクティブ利用／プログラマティック利用の課金プール分離（施行当日に一時停止・現在は従来どおりサブスク枠）に加え、2026年7月7日のCowork Web/モバイル展開とリモートセッション（PCを閉じてもクラウド側で継続実行）、2026年8月26日のCowork Built-in Browser（デスクトップアプリ専用の隔離ブラウザ）も解説。"
+excerpt: "Claude を使う4つの主要な入り口（Claude Cowork / ブラウザ / Claude Code 端末 / Claude Code Web）について、アクセスURL・実行場所・対象ユーザー・適した用途を初心者向けに整理。2026/6/15予定だったインタラクティブ利用／プログラマティック利用の課金プール分離（施行当日に一時停止・現在は従来どおりサブスク枠）に加え、2026年7月7日のCowork Web/モバイル展開とリモートセッション（PCを閉じてもクラウド側で継続実行）、2026年8月26日のCowork Built-in Browser（デスクトップアプリ専用の隔離ブラウザ）も解説。 2026-12-19更新: Claude for Apple Watch（12/1）を追記。"
 draft: false
 ---
 
@@ -300,6 +300,23 @@ GitHub と連携し、リポジトリをクローンしてコード編集や PR 
 設定項目と移行の詳細は [Claude Cowork アップデート](/mdTechKnowledge/blog/claude-cowork-updates/) の同日追記にまとめています。
 
 出典: [Unified Claude in Claude Desktop on 3P（claude.com ドキュメント）](https://claude.com/docs/third-party/claude-desktop/unified-claude)
+
+---
+
+## 【2026-12-19追記】腕からの入り口: Claude for Apple Watch
+
+2026年12月1日に、**Apple Watch 版**が使えるようになりました。上の早見表の4系統を置き換えるものではなく、**音声で話しかける手元の入口**です。
+
+| 項目 | 内容（公式ヘルプ） |
+|---|---|
+| 対象プラン | **全プラン**（Free / Pro / Max / Ultra / Team / Enterprise）。Enterprise は提供開始時点で既定オフで、Owner が有効にする |
+| 必要なもの | **watchOS 26 以降**の Apple Watch と、最新版の Claude for iOS が入ったペアリング済みの iPhone |
+| 使い方 | 音声の会話。新しい会話か、最近のチャットを選ぶ。ツールの実行は、腕の上のカードで許可・拒否する |
+| iPhone との関係 | 設定後は Wi-Fi かセルラーで iPhone が近くになくても使える。**約14日ごと**に、サインインし直すため iPhone を近づける |
+| 読めるもの | 設定に応じて位置情報・カレンダー・リマインダーを読める。**予定やリマインダーの作成・変更はできない**。Team と Enterprise では位置情報は使えない |
+| 使えない組織 | HIPAA を有効にしている、CMEK を使う、FERPA 向けの設定、Chat をオフ、Claude Mobile をブロックしている組織。Claude for Intune でも使えない |
+
+出典: [Use Claude for Apple Watch（ヘルプ）](https://support.claude.com/en/articles/18637277-use-claude-for-apple-watch) ／ [Claude is now available on Apple Watch（2026-12-01）](https://claude.com/changelog)
 
 ---
 
