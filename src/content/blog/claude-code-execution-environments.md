@@ -1,10 +1,10 @@
 ---
 title: "【重要Tips】Claude Codeの実行場所はどこ？～端末上？クラウド上？"
 date: 2026-04-16
-updatedDate: 2026-08-11
+updatedDate: 2026-12-19
 category: "Claude技術解説"
 tags: ["Claude Code", "CCR", "Routines", "クラウド", "実行環境", "Self-hosted", "Enterprise"]
-excerpt: "Claude Codeには4つの実行環境があります。ローカルCLI・CCR・Cloud版Web UI・Routinesの違いをアクセスURL・実行場所・操作方法・用途・プラン要件で整理します。"
+excerpt: "Claude Codeには4つの実行環境があります。ローカルCLI・CCR・Cloud版Web UI・Routinesの違いをアクセスURL・実行場所・操作方法・用途・プラン要件で整理します。 2026-12-19更新: クラウドセッションから自分の PC のフォルダとツールを使う機能を追記。"
 draft: false
 ---
 
@@ -198,6 +198,27 @@ Anthropicホスト型のほうがインフラ運用不要で大半のチーム�
 これでローカルCLI・CCR・Cloud版・Routines・Desktop アプリに加え、**Self-hosted環境**という第6の選択肢が加わったことになります（CCR・Cloud版・Routinesの実行場所を、Anthropic管理か自社管理かで選べるようになった、という位置づけです）。
 
 出典: [Self-hosted environments（公式ドキュメント）](https://code.claude.com/docs/en/self-hosted-environments) / [Anthropic公式ブログ: Run Claude Code sessions on your own compute](https://claude.com/blog/run-claude-code-sessions-on-your-own-compute)
+
+---
+
+## 【2026-12追記】クラウドセッションから、自分の PC のフォルダとツールを使う
+
+クラウドセッションに自分のコンピューターを接続し、**その PC にしかないツールやファイルを使わせる**ことができます（公式ドキュメント、2026-12-19 確認）。たとえば Mac で Xcode のビルドを実行し、結果を読んでクラウドで作業を続けられます。セッション自体を自分の PC で動かして他の端末から操作したい場合は、Remote Control を使います。
+
+| 項目 | 内容 |
+|---|---|
+| 経路 | **Claude Desktop** を通じて接続する。PC でアプリを開いたままにする |
+| 対象プラン | Pro / Max / Ultra / Team。自分で始めた、プロジェクト外のセッション |
+| Pro / Max / Ultra の版 | macOS・Linux は Desktop v5.11492.5 以降、x64 Windows は v19.28495.0 以降（Windows は段階的に展開中） |
+| Team の条件 | macOS か Linux の Desktop v19.28495.0 以降。Owner が **Remote Control** と **Remote tool calling** をオンにする |
+| 準備 | Desktop の設定の Remote Control で「Let cloud sessions use this computer」をオンにし、作業フォルダを追加する |
+
+**接続する前に知っておきたいこと**
+- 使うのは指定したフォルダのファイルですが、**コマンドはフォルダの外にも届きます**。auto mode では、確認なしでコマンドの実行とファイル編集を行います
+- 制限したいときは、PC の `~/.claude/settings.json` に deny ルールを書きます。macOS・Linux ではサンドボックスも有効にできます。**Windows ではサンドボックスなし**で実行されます
+- 接続したセッションは**共有できず**、信頼済みの端末でしか開けません。切断してもこの制限は残ります
+
+出典: [Use Claude Code in the cloud — Use a folder on your computer from a cloud session](https://code.claude.com/docs/en/claude-code-on-the-web)
 
 ---
 
