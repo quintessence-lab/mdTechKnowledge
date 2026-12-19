@@ -1,10 +1,10 @@
 ---
 title: "Claude Code Auto Mode 完全ガイド — --dangerously-skip-permissions を卒業する自律型権限管理"
 date: 2026-06-21
-updatedDate: 2026-11-28
+updatedDate: 2026-12-19
 category: "Claude技術解説"
 tags: ["Claude Code", "Auto Mode", "permission mode", "dangerously-skip-permissions", "分類器", "classifier", "claudeignore", "安全運用"]
-excerpt: "Claude Code の Auto Mode（自律型権限管理）は、すべてを無条件に許可する --dangerously-skip-permissions の安全な代替として 2026-03-24 に登場した。モデルベースの2段階トランスクリプト分類器（Sonnet 4.6 による高速フィルター＋思考連鎖による精査）で各アクションを起動前に評価し、連続3拒否・累計20拒否で自動停止する。2026-08-14 からは Pro/Max/Team プランの新規セッションで Auto Mode が既定の権限モードになった（人間の目視13.6%に対し分類器89%の危険コマンド捕捉率が論拠。Enterprise/API/Bedrock/Vertex/Foundry はオプトイン継続）。2026-08-25のv2.1.246では`/permissions`にAuto modeタブが追加され、分類器ルールをGUIから閲覧・編集可能になった。2026-08-27のv2.1.248では`--restricted`フラグが追加され、実行系ツール・WebFetchをそもそも起動時から除去する、Auto Modeとは別系統の静的な制限モードが利用可能に。2026-09-01のv2.1.257ではContainment Escapeルールが追加され、クラウドメタデータ認証情報取得・egress回避・クロステナントアクセスが環境の明示許可なしには自動承認されなくなった。2026-09-14のv2.1.271ではBash/PowerShell/Monitorへコマンド単位の`allowed_domains`が追加され、2026-09-18のv2.1.278では分類器の実行場所がデフォルトでサーバー側に変更（オーバーヘッド課金なし、`CLAUDE_CODE_AUTO_MODE_SERVER=0`でopt-out可）された。本記事では権限モードの全体像、分類器の仕組み、エスカレーション停止、.claudeignore 連携、卒業の手順までを公式情報ベースで整理する。 2026-11-19更新: 第5.14章に、v2.1.323〜v2.1.327 の Code Mode（実験的）と auto mode の関係を追記。 2026-11-28更新: v2.1.328〜v2.1.332 の auto mode の対象拡大（Bedrock・Agent Platform・Foundry・gateway 上の Opus 4.6・Sonnet 4.6）と、Code Mode のクラウドプロバイダ対応を反映。"
+excerpt: "Claude Code の Auto Mode（自律型権限管理）は、すべてを無条件に許可する --dangerously-skip-permissions の安全な代替として 2026-03-24 に登場した。モデルベースの2段階トランスクリプト分類器（Sonnet 4.6 による高速フィルター＋思考連鎖による精査）で各アクションを起動前に評価し、連続3拒否・累計20拒否で自動停止する。2026-08-14 からは Pro/Max/Team プランの新規セッションで Auto Mode が既定の権限モードになった（人間の目視13.6%に対し分類器89%の危険コマンド捕捉率が論拠。Enterprise/API/Bedrock/Vertex/Foundry はオプトイン継続）。2026-08-25のv2.1.246では`/permissions`にAuto modeタブが追加され、分類器ルールをGUIから閲覧・編集可能になった。2026-08-27のv2.1.248では`--restricted`フラグが追加され、実行系ツール・WebFetchをそもそも起動時から除去する、Auto Modeとは別系統の静的な制限モードが利用可能に。2026-09-01のv2.1.257ではContainment Escapeルールが追加され、クラウドメタデータ認証情報取得・egress回避・クロステナントアクセスが環境の明示許可なしには自動承認されなくなった。2026-09-14のv2.1.271ではBash/PowerShell/Monitorへコマンド単位の`allowed_domains`が追加され、2026-09-18のv2.1.278では分類器の実行場所がデフォルトでサーバー側に変更（オーバーヘッド課金なし、`CLAUDE_CODE_AUTO_MODE_SERVER=0`でopt-out可）された。本記事では権限モードの全体像、分類器の仕組み、エスカレーション停止、.claudeignore 連携、卒業の手順までを公式情報ベースで整理する。 2026-11-19更新: 第5.14章に、v2.1.323〜v2.1.327 の Code Mode（実験的）と auto mode の関係を追記。 2026-11-28更新: v2.1.328〜v2.1.332 の auto mode の対象拡大（Bedrock・Agent Platform・Foundry・gateway 上の Opus 4.6・Sonnet 4.6）と、Code Mode のクラウドプロバイダ対応を反映。 2026-12-19更新: 2027-02-16 からサーバー側の安全チェックが必須になる変更を追記。"
 draft: false
 ---
 
@@ -353,6 +353,23 @@ Code Mode まわりのその他の変更です。
 - **Code Mode を使う場合**: 「フックが失敗したときに拒否したい」なら `"onFailure": "block"` を明示してください。v2.1.329 以降の既定は「拒否しない」です。
 
 出典: [Claude Code CHANGELOG](https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md)（v2.1.328〜v2.1.332。2026-11-28 確認）
+
+---
+
+## 5.16. 【2026-12-19追記】2027年2月16日から、サーバー側の安全チェックが必須に
+
+公式 changelog（2026-12-18）によると、**2027年2月16日から auto mode はサーバー側の安全チェックを必須とし、クライアント側のチェックは動かなくなります**。対応しないと、auto mode が使えなくなったり、スクリプト・CI・ランナーが**はっきりしたエラーなしに失敗**したりするおそれがあります。
+
+| 対象 | 必要な対応 |
+|---|---|
+| Claude の製品 | **Claude Code 2.1.345 以降**、**Claude Desktop 19.9903.1 以降**に更新 |
+| LLM ゲートウェイ・プロキシ | リクエストと応答を**変更せずに通し**、Claude のモデルに振り分ける |
+| スクリプト・CI | `claude -p` を使う環境の Claude Code を更新。Agent SDK は TypeScript 0.3.345 以降、Python 0.2.192 以降。GitHub Actions は `@v1` か v1.0.298 以降 |
+| セルフホストランナー | Claude Code 2.1.345 以降に更新し、**`CLAUDE_CODE_AUTO_MODE_SERVER=0` を削除** |
+
+2月16日以降、`CLAUDE_CODE_AUTO_MODE_SERVER=0` のようにサーバー側チェックをオフにする設定は、Claude Code 2.1.345 以降では効きません。
+
+出典: [Auto mode changes on February 16, 2027](https://claude.com/changelog/auto-mode-changes-february-16)
 
 ---
 
