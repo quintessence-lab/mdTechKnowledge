@@ -1,10 +1,10 @@
 ---
 title: "Claude Code の Effort レベルを /effort で選ぶ — low〜max と ultracode（xhigh + workflows）の6段階ガイド"
 date: 2026-06-19
-updatedDate: 2026-11-19
+updatedDate: 2026-12-19
 category: "Claude技術解説"
 tags: ["Claude Code", "effort", "ultracode", "Dynamic Workflows", "xhigh", "Opus 4.8", "設定"]
-excerpt: "Claude Code の /effort コマンドで選べる Effort レベル（low / medium / high / xhigh / max / ultracode）を、実際のスライダー画面とともに解説。各レベルの『速度 vs 知能・トークン消費』のトレードオフ、Opus 4.8 の既定（high）、最上位の ultracode が『xhigh + workflows』＝xhigh 推論に Dynamic Workflows の自動オーケストレーションを足したものである正体、永続レベルとセッション限定レベルの違い、操作方法に加え、v2.1.267で追加された`maxEffortLevel`設定（Bedrock/Vertex/Foundryを含む全プロバイダ横断でeffortの上限をキャップ）までをまとめる。 2026-11-19更新: Claude Fable 5.2 以降、Claude Code の既定 effort が medium になった点（API の既定は high のまま）を追記。"
+excerpt: "Claude Code の /effort コマンドで選べる Effort レベル（low / medium / high / xhigh / max / ultracode）を、実際のスライダー画面とともに解説。各レベルの『速度 vs 知能・トークン消費』のトレードオフ、Opus 4.8 の既定（high）、最上位の ultracode が『xhigh + workflows』＝xhigh 推論に Dynamic Workflows の自動オーケストレーションを足したものである正体、永続レベルとセッション限定レベルの違い、操作方法に加え、v2.1.267で追加された`maxEffortLevel`設定（Bedrock/Vertex/Foundryを含む全プロバイダ横断でeffortの上限をキャップ）までをまとめる。 2026-11-19更新: Claude Fable 5.2 以降、Claude Code の既定 effort が medium になった点（API の既定は high のまま）を追記。 2026-12-19更新: 管理者が effort を固定する lockedEffortLevel（v2.1.340）を追記。"
 draft: false
 ---
 
@@ -134,6 +134,17 @@ Claude Code では `/effort` で従来どおり段階を選べます。Sonnet 5 
 Fable 5.2 の API 側の変更点は [Anthropic Messages API 新機能まとめ](/mdTechKnowledge/blog/anthropic-messages-api-new-features-2026/) の第31章、料金は [Claude 単価総覧](/mdTechKnowledge/blog/claude-pricing-overview/) を参照してください。
 
 出典: [Claude Fable 5.2 と Mythos 5.2（Anthropic 公式、2026-11-09）](https://www.anthropic.com/claude-fable-and-mythos-5-2) ／ [Model configuration — Adjust effort level（Claude Code ドキュメント）](https://code.claude.com/docs/en/model-config) ／ [Effort（Claude Platform ドキュメント）](https://platform.claude.com/docs/en/build-with-claude/effort)
+
+---
+
+## 8. 【2026-12-19追記】`lockedEffortLevel` — 管理者が effort を固定できる（v2.1.340）
+
+**v2.1.340**（2026-12-08 PT）で、管理設定（managed settings）に **`lockedEffortLevel`** が追加されました。組織の管理者が、**組織の effort レベルを固定**できます。
+
+- 第6章の `maxEffortLevel` は「上限」を決める設定で、下のレベルは自由に選べます。`lockedEffortLevel` は**固定**です
+- 同じ版で、`maxEffortLevel` や `forceLoginMethod` の綴り間違いなどが、警告なしに無視される問題も修正されました
+
+出典: [Claude Code CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)
 
 ---
 
